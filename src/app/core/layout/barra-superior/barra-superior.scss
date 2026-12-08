@@ -1,0 +1,35 @@
+.superior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.superior__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.superior__rol {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+  white-space: nowrap;
+
+  .control {
+    width: 13rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .superior__rol span {
+    display: none;
+  }
+
+  .superior__rol .control {
+    width: 10.5rem;
+  }
+}
