@@ -1,0 +1,21 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono">
+      <app-icono nombre="capas" [tamano]="20" />
+    </span>
+    <div class="encabezado__textos">
+      <h1>{{ titulo() }}</h1>
+      <p>Esta pantalla todavía está en desarrollo.</p>
+    </div>
+  </div>
+</header>
+
+<app-tarjeta>
+  <div class="pendiente">
+    <h2>Pantalla en construcción</h2>
+    <p>
+      Corresponde a la tarea <strong>{{ tarea() }}</strong>, a cargo de
+      <strong>{{ responsable() }}</strong>.
+    </p>
+  </div>
+</app-tarjeta>

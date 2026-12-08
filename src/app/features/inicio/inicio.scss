@@ -1,0 +1,88 @@
+.encabezado__textos p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.persona__avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--primario-700);
+  background: var(--primario-100);
+  border-radius: 50%;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+
+.persona__codigo {
+  display: block;
+  color: var(--texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-normal);
+}
+
+.ocupacion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-1);
+  }
+}
+
+.ocupacion__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  color: var(--texto-fuerte);
+  font-size: var(--texto-sm);
+
+  strong {
+    font-weight: var(--peso-medio);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.ocupacion__barra {
+  height: 0.5rem;
+  overflow: hidden;
+  background: var(--resalte);
+  border-radius: 4px;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--primario);
+    border-radius: inherit;
+  }
+}
+
+.ocupacion__nota {
+  color: var(--texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.boton--quitar {
+  color: var(--texto-suave);
+
+  &:hover:not(:disabled) {
+    color: var(--peligro-solido);
+    background: var(--peligro-fondo);
+  }
+}
