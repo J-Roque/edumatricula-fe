@@ -1,0 +1,67 @@
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--espacio-4);
+  background: var(--superficie-menu);
+}
+
+.login__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  width: min(24rem, 100%);
+  padding: var(--espacio-8) var(--espacio-6);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-xl);
+}
+
+.login__marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-1);
+  text-align: center;
+
+  p {
+    color: var(--texto-suave);
+    font-size: var(--texto-sm);
+  }
+}
+
+.login__logo {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: var(--espacio-2);
+  color: var(--primario-contraste);
+  background: var(--primario);
+  border-radius: var(--radio-lg);
+}
+
+.login__error {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  color: #dc2626;
+  background: rgb(254 242 242 / 0.95);
+  border: 1px solid #fecaca;
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+
+.login__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.login__boton {
+  width: 100%;
+  margin-top: var(--espacio-2);
+}

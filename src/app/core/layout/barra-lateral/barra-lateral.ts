@@ -1,14 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Icono } from '../../../shared/ui/icono/icono';
+import { AuthService } from '../../auth/auth.service';
 import { NOMBRE_ROL } from '../../modelos/rol';
 import { NavegacionService } from '../../navegacion/navegacion.service';
 
-/**
- * Menú lateral con las opciones del rol actual, al estilo de InvCrm: bloque gris con el logo,
- * las opciones (la activa en verde) y el usuario al pie.
- * Angosto muestra solo los íconos y el nombre aparece al pasar el mouse.
- */
 @Component({
   selector: 'app-barra-lateral',
   imports: [RouterLink, RouterLinkActive, Icono],
@@ -18,7 +14,19 @@ import { NavegacionService } from '../../navegacion/navegacion.service';
   host: { '[class.angosto]': 'angosto()' },
 })
 export class BarraLateral {
+  private readonly auth = inject(AuthService);
   protected readonly navegacion = inject(NavegacionService);
   readonly angosto = input(false);
-  protected readonly rolActual = computed(() => NOMBRE_ROL[this.navegacion.rol()]);
+
+  protected readonly correo = computed(() => this.auth.sesion()?.correo ?? '');
+  protected readonly rolActual = computed(() => {
+    const rol = this.auth.rol();
+    return rol ? NOMBRE_ROL[rol] : '';
+  });
+  protected readonly iniciales = computed(() => this.correo().slice(0, 2).toUpperCase());
+
+  protected salir(): void {
+    this.navegacion.cerrarMenu();
+    this.auth.cerrarSesion();
+  }
 }

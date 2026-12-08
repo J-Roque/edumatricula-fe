@@ -31,18 +31,15 @@
   </nav>
 
   <div class="lateral__usuario">
-    <span class="lateral__avatar" aria-hidden="true">US</span>
+    <span class="lateral__avatar" aria-hidden="true">{{ iniciales() }}</span>
     @if (!angosto()) {
       <span class="lateral__datos">
-        <strong>Usuario</strong>
-        <span>{{ rolActual() }}</span>
+        <strong>{{ rolActual() }}</strong>
+        <span [title]="correo()">{{ correo() }}</span>
       </span>
     }
-    <!-- El cierre de sesión se conecta en la tarea T02 (AuthService). -->
-    @if (!angosto()) {
-      <button class="lateral__salir" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" disabled>
-        <app-icono nombre="salir" [tamano]="18" />
-      </button>
-    }
+    <button class="lateral__salir" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="salir()">
+      <app-icono nombre="salir" [tamano]="18" />
+    </button>
   </div>
 </aside>

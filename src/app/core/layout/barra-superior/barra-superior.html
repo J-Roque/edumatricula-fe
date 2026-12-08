@@ -10,16 +10,6 @@
   </button>
 
   <div class="superior__acciones">
-    @if (enDesarrollo) {
-      <label class="superior__rol" title="Solo en desarrollo, hasta que exista el inicio de sesión (T02)">
-        <span>Ver como</span>
-        <select class="control" (change)="cambiarRol($event)">
-          @for (rol of roles; track rol) {
-            <option [value]="rol" [selected]="rol === navegacion.rol()">{{ nombreRol[rol] }}</option>
-          }
-        </select>
-      </label>
-    }
     <button class="boton boton--contorno boton--icono" type="button" title="Notificaciones" aria-label="Notificaciones">
       <app-icono nombre="campana" [tamano]="18" />
     </button>

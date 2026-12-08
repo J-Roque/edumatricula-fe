@@ -145,7 +145,7 @@
 }
 
 :host(.angosto) .lateral__usuario {
-  justify-content: center;
+  flex-direction: column;
 }
 
 .lateral__avatar {
@@ -198,8 +198,4 @@
     background: var(--resalte);
   }
 
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
 }

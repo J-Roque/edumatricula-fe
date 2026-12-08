@@ -62,14 +62,13 @@ src/
 ├── environments/        URL base de la API (desarrollo y producción)
 └── app/
     ├── core/            Lo que existe una sola vez
+    │   ├── auth/        Sesión: AuthService, interceptor JWT y guards por rol
     │   ├── modelos/     Rol y nombres de los roles
     │   ├── navegacion/  Menú por rol, NavegacionService y título de la pestaña
     │   └── layout/      Marco de las pantallas: menú lateral y barra superior
     ├── shared/ui/       Componentes reutilizables (ver la tabla de abajo)
-    └── features/        Una carpeta por pantalla: inicio, pendiente, no-encontrada…
+    └── features/        Una carpeta por pantalla: login, inicio, pendiente, no-encontrada…
 ```
-
-Las carpetas `core/auth` (AuthService, interceptor y guards) y la pantalla de login se agregan en la tarea T02.
 
 ## Diseño
 
@@ -119,8 +118,11 @@ La página `features/inicio` usa todos estos componentes con datos de ejemplo y 
   { path: 'estudiantes', title: 'Estudiantes', loadComponent: () => import('./features/estudiantes/estudiantes').then((m) => m.Estudiantes) },
   ```
 
-- Mientras no exista el login (T02), en desarrollo aparece el selector **Ver como** en la barra superior para revisar
-  el menú de cada rol. T02 debe llamar a `NavegacionService.usarRol()` con el rol del token.
+- Inicio de sesión: `core/auth`. `AuthService` guarda el token y el rol, el interceptor agrega
+  `Authorization: Bearer` a cada petición a la API (con 401 cierra la sesión) y las rutas se protegen con
+  `autenticadoGuard` y `rolGuard('SECRETARIA')`, `rolGuard('DOCENTE')` o `rolGuard('ESTUDIANTE')`.
+- Cuenta de desarrollo: la que crea el backend al arrancar (`SECRETARIA_CORREO` y `SECRETARIA_CONTRASENA`
+  en su `application.properties`).
 - La URL de la API se toma de `environment.apiUrl` (`http://localhost:8080/api` en desarrollo).
 
 ## Flujo de trabajo con Git

@@ -1,17 +1,23 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AuthService } from '../auth/auth.service';
+import { Rol } from '../modelos/rol';
 import { MENU_POR_ROL } from './menu';
 import { NavegacionService } from './navegacion.service';
 
 describe('NavegacionService', () => {
+  const rol = signal<Rol | null>(null);
   let servicio: NavegacionService;
 
   beforeEach(() => {
+    rol.set(null);
+    TestBed.configureTestingModule({ providers: [{ provide: AuthService, useValue: { rol } }] });
     servicio = TestBed.inject(NavegacionService);
   });
 
-  it('arma el menú según el rol', () => {
-    expect(servicio.opciones()).toBe(MENU_POR_ROL.SECRETARIA);
-    servicio.usarRol('ESTUDIANTE');
+  it('arma el menú según el rol de la sesión', () => {
+    expect(servicio.opciones()).toEqual([]);
+    rol.set('ESTUDIANTE');
     expect(servicio.opciones().map((opcion) => opcion.etiqueta)).toEqual([
       'Inicio',
       'Matrícula',

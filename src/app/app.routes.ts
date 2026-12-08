@@ -1,4 +1,5 @@
 import { Route, Routes } from '@angular/router';
+import { autenticadoGuard, invitadoGuard, rolGuard } from './core/auth/auth.guards';
 import { Layout } from './core/layout/layout';
 
 /**
@@ -15,14 +16,17 @@ function pendiente(path: string, titulo: string, tarea: string, responsable: str
   };
 }
 
-/**
- * Rutas de la aplicación, agrupadas por rol (Tabla 8 del informe).
- * Los guards por rol y la ruta /login se agregan en la tarea T02.
- */
 export const routes: Routes = [
+  {
+    path: 'login',
+    title: 'Iniciar sesión',
+    canActivate: [invitadoGuard],
+    loadComponent: () => import('./features/login/login').then((m) => m.Login),
+  },
   {
     path: '',
     component: Layout,
+    canActivate: [autenticadoGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'inicio' },
       {
@@ -32,6 +36,7 @@ export const routes: Routes = [
       },
       {
         path: 'secretaria',
+        canActivate: [rolGuard('SECRETARIA')],
         children: [
           pendiente('estudiantes', 'Estudiantes', 'T04', 'Villafuerte'),
           pendiente('docentes', 'Docentes', 'T10', 'Villafuerte'),
@@ -43,10 +48,12 @@ export const routes: Routes = [
       },
       {
         path: 'docente',
+        canActivate: [rolGuard('DOCENTE')],
         children: [pendiente('secciones', 'Registro de notas', 'T21', 'Prado')],
       },
       {
         path: 'estudiante',
+        canActivate: [rolGuard('ESTUDIANTE')],
         children: [
           pendiente('matricula', 'Matrícula', 'T15', 'Utrilla'),
           pendiente('horario', 'Mi horario', 'T19', 'Utrilla'),
