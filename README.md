@@ -12,9 +12,8 @@ Proyecto del curso IS303 Open Source Software (UPC, ciclo 2026-25).
 | Tecnología | Versión | Uso |
 |---|---|---|
 | Angular | 22.x | SPA con componentes standalone y formularios reactivos |
-| Angular Material | 22.x | Componentes de interfaz |
 | TypeScript y RxJS | Incluidos en Angular 22 | Tipado y llamadas HTTP |
-| SCSS | — | Estilos |
+| SCSS | — | Estilos propios (sin librerías de componentes) |
 | Vitest | Incluido en Angular CLI | Pruebas unitarias y de componentes |
 
 ## Requisitos
@@ -57,12 +56,72 @@ Para que la aplicación funcione completa, el backend debe estar corriendo. Ver 
 ## Estructura de carpetas
 
 ```
-src/app/
-├── core/        Servicios únicos, guards, interceptores y autenticación
-├── shared/      Componentes, pipes y modelos reutilizables
-└── features/    Una carpeta por funcionalidad (auth, matrícula, notas, etc.)
-src/environments/  URL base de la API para desarrollo y producción
+src/
+├── styles.scss          Importa el sistema de diseño
+├── styles/              Variables (_tokens), base, botones, formularios, tablas y utilidades
+├── environments/        URL base de la API (desarrollo y producción)
+└── app/
+    ├── core/            Lo que existe una sola vez
+    │   ├── modelos/     Rol y nombres de los roles
+    │   ├── navegacion/  Menú por rol, NavegacionService y título de la pestaña
+    │   └── layout/      Marco de las pantallas: menú lateral y barra superior
+    ├── shared/ui/       Componentes reutilizables (ver la tabla de abajo)
+    └── features/        Una carpeta por pantalla: inicio, pendiente, no-encontrada…
 ```
+
+Las carpetas `core/auth` (AuthService, interceptor y guards) y la pantalla de login se agregan en la tarea T02.
+
+## Diseño
+
+La interfaz sigue la línea visual de la demo de [primeng.dev](https://primeng.dev/) (tema Aura: verde esmeralda,
+grises pizarra, bloques planos con borde), pero **sin instalar PrimeNG, Angular Material ni Tailwind**: todo está
+hecho con SCSS propio.
+
+- Todos los colores, espacios, radios y sombras están en `src/styles/_tokens.scss` como variables CSS
+  (`var(--primario)`, `var(--espacio-4)`, `var(--borde)`…). No escribir colores ni medidas sueltas en los componentes.
+- Clases globales listas para usar:
+
+| Clase | Uso |
+|---|---|
+| `boton` + `boton--primario`, `--secundario`, `--contorno`, `--texto`, `--peligro`, `--sm`, `--icono` | Botones |
+| `segmentado` | Grupo de opciones excluyentes (botones con `aria-pressed`) |
+| `control` | `input`, `select` y `textarea`; se pinta en rojo si es inválido y fue tocado |
+| `buscador` | Caja de búsqueda con ícono |
+| `tabla-contenedor` + `tabla` | Tablas de datos |
+| `encabezado`, `encabezado__titulo`, `encabezado__icono`, `encabezado__textos`, `encabezado__acciones` | Encabezado de cada pantalla |
+| `rejilla rejilla--4`, `rejilla rejilla--principal` | Rejillas de tarjetas |
+
+Componentes de `shared/ui`:
+
+| Componente | Para qué sirve |
+|---|---|
+| `<app-icono nombre="usuarios" />` | Íconos SVG propios (lista en `icono.ts`) |
+| `<app-tarjeta titulo subtitulo>` | Bloque con borde; acepta `[tarjeta-acciones]` y `[tarjeta-pie]` |
+| `<app-tarjeta-resumen etiqueta valor icono color>` | Indicador con color (`verde`, `azul`, `violeta`, `naranja`) |
+| `<app-insignia tono="exito">` | Estado: `exito`, `aviso`, `peligro`, `info`, `neutro` |
+| `<app-campo etiqueta para error obligatorio>` | Etiqueta, ayuda y mensaje de error de un control |
+| `<app-paginador [total] [tamano] [(pagina)]>` | Paginación de tablas |
+| `<app-dialogo-confirmacion [abierto] titulo mensaje [peligroso]>` | Confirmar acciones (retirar, eliminar…) |
+| `NotificacionService` | Avisos: `exito()`, `error()`, `info()` |
+
+La página `features/inicio` usa todos estos componentes con datos de ejemplo y sirve de referencia.
+
+## Menú y rutas
+
+- El menú de cada rol está en `core/navegacion/menu.ts`. Al crear una pantalla nueva, agregar su opción ahí.
+- Las rutas están en `app.routes.ts`. Las pantallas que aún no existen usan `pendiente(ruta, título, tarea, responsable)`,
+  que muestra una página provisional. Al desarrollar la tarea, reemplazar esa línea por la ruta real:
+
+  ```ts
+  // antes
+  pendiente('estudiantes', 'Estudiantes', 'T04', 'Villafuerte'),
+  // después
+  { path: 'estudiantes', title: 'Estudiantes', loadComponent: () => import('./features/estudiantes/estudiantes').then((m) => m.Estudiantes) },
+  ```
+
+- Mientras no exista el login (T02), en desarrollo aparece el selector **Ver como** en la barra superior para revisar
+  el menú de cada rol. T02 debe llamar a `NavegacionService.usarRol()` con el rol del token.
+- La URL de la API se toma de `environment.apiUrl` (`http://localhost:8080/api` en desarrollo).
 
 ## Flujo de trabajo con Git
 
@@ -112,7 +171,7 @@ Cada mensaje empieza con un prefijo que indica el tipo de cambio:
 | `fix:` | Corrección de un error | `fix: corrige validación de nota mayor a 20` |
 | `test:` | Pruebas | `test: agrega pruebas del servicio de autenticación` |
 | `docs:` | Documentación | `docs: actualiza README` |
-| `chore:` | Configuración o mantenimiento | `chore: agrega Angular Material` |
+| `chore:` | Configuración o mantenimiento | `chore: agrega estructura base` |
 | `ci:` | Integración continua | `ci: agrega análisis de SonarQube` |
 
 ## Reglas del equipo
