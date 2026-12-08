@@ -1,0 +1,27 @@
+<p class="paginador__resumen">
+  Mostrando {{ desde() }} a {{ hasta() }} de {{ total() }} registros
+</p>
+
+<nav class="paginador__controles" aria-label="Paginación">
+  <span class="boton boton--contorno boton--sm paginador__actual" aria-live="polite">
+    {{ pagina() }} de {{ totalPaginas() }}
+  </span>
+  <button
+    class="boton boton--contorno boton--sm boton--icono"
+    type="button"
+    aria-label="Página anterior"
+    [disabled]="pagina() <= 1"
+    (click)="irA(pagina() - 1)"
+  >
+    <app-icono nombre="izquierda" [tamano]="16" />
+  </button>
+  <button
+    class="boton boton--contorno boton--sm boton--icono"
+    type="button"
+    aria-label="Página siguiente"
+    [disabled]="pagina() >= totalPaginas()"
+    (click)="irA(pagina() + 1)"
+  >
+    <app-icono nombre="derecha" [tamano]="16" />
+  </button>
+</nav>

@@ -1,0 +1,34 @@
+<dialog
+  #dialogo
+  class="dialogo"
+  [attr.aria-labelledby]="id + '-titulo'"
+  [attr.aria-describedby]="id + '-mensaje'"
+  (cancel)="cancelar($event)"
+>
+  <h2 class="dialogo__titulo" [id]="id + '-titulo'">{{ titulo() }}</h2>
+
+  <div class="dialogo__cuerpo">
+    <app-icono
+      class="dialogo__icono"
+      [class.dialogo__icono--peligro]="peligroso()"
+      [nombre]="peligroso() ? 'alerta' : 'info'"
+      [tamano]="28"
+    />
+    <p [id]="id + '-mensaje'">{{ mensaje() }}</p>
+  </div>
+
+  <div class="dialogo__acciones">
+    <button class="boton boton--secundario" type="button" (click)="cancelar()">
+      {{ textoCancelar() }}
+    </button>
+    <button
+      class="boton"
+      type="button"
+      [class.boton--primario]="!peligroso()"
+      [class.boton--peligro]="peligroso()"
+      (click)="confirmado.emit()"
+    >
+      {{ textoConfirmar() }}
+    </button>
+  </div>
+</dialog>

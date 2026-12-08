@@ -1,0 +1,28 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.campo__etiqueta {
+  color: var(--texto-fuerte);
+  font-weight: var(--peso-medio);
+}
+
+.campo__obligatorio {
+  margin-left: 2px;
+  color: var(--peligro-solido);
+}
+
+.campo__ayuda,
+.campo__error {
+  font-size: var(--texto-sm);
+}
+
+.campo__ayuda {
+  color: var(--texto-suave);
+}
+
+.campo__error {
+  color: var(--peligro-solido);
+}

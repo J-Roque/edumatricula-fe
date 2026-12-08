@@ -1,0 +1,19 @@
+@if (titulo()) {
+  <header class="tarjeta__encabezado">
+    <div>
+      <h2 class="tarjeta__titulo">{{ titulo() }}</h2>
+      @if (subtitulo()) {
+        <p class="tarjeta__subtitulo">{{ subtitulo() }}</p>
+      }
+    </div>
+    <div class="tarjeta__acciones">
+      <ng-content select="[tarjeta-acciones]" />
+    </div>
+  </header>
+}
+
+<div class="tarjeta__cuerpo">
+  <ng-content />
+</div>
+
+<ng-content select="[tarjeta-pie]" />
