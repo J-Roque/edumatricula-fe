@@ -80,7 +80,11 @@ export const routes: Routes = [
             title: 'Matrícula',
             loadComponent: () => import('./features/matricula/matricula').then((m) => m.Matricula),
           },
-          pendiente('horario', 'Mi horario', 'T19', 'Utrilla'),
+          {
+            path: 'horario',
+            title: 'Mi horario',
+            loadComponent: () => import('./features/horario/horario').then((m) => m.Horario),
+          },
           pendiente('notas', 'Mis notas', 'T24', 'Utrilla'),
         ],
       },
