@@ -49,6 +49,7 @@ Otros comandos:
 |---|---|
 | `npm test` | Ejecuta las pruebas con Vitest (modo observación) |
 | `npm test -- --watch=false` | Ejecuta las pruebas una sola vez |
+| `npm run test:cobertura` | Ejecuta las pruebas y mide la cobertura (meta: 95 %, Tabla 10 del informe). El reporte queda en `coverage/edumatricula-fe/index.html` |
 | `npm run build` | Genera la versión de producción en `dist/` |
 
 Para que la aplicación funcione completa, el backend debe estar corriendo. Ver las instrucciones en el repositorio [edumatricula-be](https://github.com/J-Roque/edumatricula-be).
@@ -180,6 +181,7 @@ Cada mensaje empieza con un prefijo que indica el tipo de cambio:
 
 - No subir `node_modules`, `.angular`, `dist`, contraseñas, claves ni URLs reales de servidores.
 - Antes de integrar en `develop`, ejecutar `npm test -- --watch=false` y comprobar que todas las pruebas pasen.
+- Cada pantalla, servicio o guard nuevo llega con sus pruebas. `npm run test:cobertura` falla si la cobertura baja del 95 %.
 
 ## Equipo
 

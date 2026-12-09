@@ -60,3 +60,43 @@ describe('AuthService', () => {
     expect(auth.autenticado()).toBe(false);
   });
 });
+
+describe('AuthService al abrir la app', () => {
+  function abrirCon(guardado: string | null): AuthService {
+    localStorage.clear();
+    if (guardado !== null) {
+      localStorage.setItem('edumatricula.sesion', guardado);
+    }
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    return TestBed.inject(AuthService);
+  }
+
+  afterEach(() => localStorage.clear());
+
+  it('recupera la sesión guardada si no venció', () => {
+    const sesion = {
+      token: tokenDePrueba('ana@edumatricula.local'),
+      rol: 'DOCENTE',
+      correo: 'ana@edumatricula.local',
+      expira: Date.now() + 60_000,
+    };
+    const auth = abrirCon(JSON.stringify(sesion));
+
+    expect(auth.autenticado()).toBe(true);
+    expect(auth.rol()).toBe('DOCENTE');
+    expect(auth.token()).toBe(sesion.token);
+  });
+
+  it('ignora una sesión vencida o datos dañados', () => {
+    const vencida = { token: 't', rol: 'DOCENTE', correo: 'ana@edumatricula.local', expira: Date.now() - 1 };
+    expect(abrirCon(JSON.stringify(vencida)).autenticado()).toBe(false);
+
+    TestBed.resetTestingModule();
+    const auth = abrirCon('{esto no es JSON');
+    expect(auth.autenticado()).toBe(false);
+    expect(auth.rol()).toBeNull();
+    expect(auth.token()).toBeNull();
+  });
+});

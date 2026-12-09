@@ -150,4 +150,50 @@ describe('FormularioEstudiante', () => {
     const campoDni = html.querySelector('#est-dni')!.closest('app-campo')!;
     expect(campoDni.textContent).toContain('Ya existe un estudiante registrado con el DNI 12345678');
   });
+  it('se cierra con la X, con Cancelar o con Escape', async () => {
+    const cancelado = vi.fn();
+    fixture.componentInstance.cancelado.subscribe(cancelado);
+    await abrir();
+    const dialogo = html.querySelector<HTMLDialogElement>('dialog')!;
+
+    html.querySelector<HTMLButtonElement>('[aria-label="Cerrar"]')!.click();
+    [...html.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === 'Cancelar')!.click();
+    const escape = new Event('cancel', { cancelable: true });
+    dialogo.dispatchEvent(escape);
+
+    expect(cancelado).toHaveBeenCalledTimes(3);
+    expect(escape.defaultPrevented).toBe(true);
+
+    fixture.componentRef.setInput('abierto', false);
+    await fixture.whenStable();
+    expect(dialogo.open).toBe(false);
+  });
+
+  it('si la API falla sin indicar el campo, no marca ningún campo y se puede reintentar', async () => {
+    await abrir();
+    llenar();
+    await enviar();
+    http.expectOne(url).flush(null, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+    await enviar();
+    http.expectOne(url).flush({ detail: 'Error' }, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    expect(html.querySelectorAll('.campo__error, [role="alert"]').length).toBe(0);
+    expect(html.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+  });
+
+  it('muestra junto al correo el rechazo por correo repetido', async () => {
+    await abrir();
+    llenar();
+    await enviar();
+
+    http
+      .expectOne(url)
+      .flush({ detail: 'Ya existe un usuario con el correo ana@edumatricula.local' }, { status: 409, statusText: 'Conflict' });
+    await fixture.whenStable();
+
+    const campoCorreo = html.querySelector('#est-correo')!.closest('app-campo')!;
+    expect(campoCorreo.textContent).toContain('Ya existe un usuario con el correo ana@edumatricula.local');
+  });
 });

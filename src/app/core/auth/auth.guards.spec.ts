@@ -41,4 +41,17 @@ describe('guards de sesión', () => {
     expect(ejecutar(rolGuard('SECRETARIA'))).toBe('/inicio');
     expect(ejecutar(rolGuard('ESTUDIANTE'))).toBe(true);
   });
+  it('sin sesión deja entrar al login y no deja entrar a rutas con rol', () => {
+    expect(ejecutar(invitadoGuard)).toBe(true);
+    expect(ejecutar(rolGuard('ESTUDIANTE'))).toBe('/inicio');
+  });
+
+  it('cada rol entra solo a sus rutas (EP03)', () => {
+    rol.valor = 'SECRETARIA';
+    expect(ejecutar(rolGuard('SECRETARIA'))).toBe(true);
+    expect(ejecutar(rolGuard('DOCENTE'))).toBe('/inicio');
+    rol.valor = 'DOCENTE';
+    expect(ejecutar(rolGuard('DOCENTE'))).toBe(true);
+    expect(ejecutar(rolGuard('SECRETARIA', 'ESTUDIANTE'))).toBe('/inicio');
+  });
 });

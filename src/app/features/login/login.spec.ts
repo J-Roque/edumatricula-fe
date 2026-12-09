@@ -68,4 +68,40 @@ describe('Login', () => {
 
     expect(html.querySelector('[role="alert"]')?.textContent).toContain('Correo o contraseña incorrectos');
   });
+  function mensajeDeError(): string {
+    return html.querySelector('[role="alert"]')?.textContent?.trim() ?? '';
+  }
+
+  async function intentarIngresar(): Promise<void> {
+    escribir('correo', 'sec@edumatricula.local');
+    escribir('contrasena', 'Secretaria2026!');
+    await enviar();
+  }
+
+  it('avisa si el correo no tiene formato válido', async () => {
+    escribir('correo', 'sec-edumatricula');
+    await fixture.whenStable();
+
+    expect(html.textContent).toContain('El correo no tiene un formato válido');
+  });
+
+  it('avisa si no hay conexión con el servidor', async () => {
+    await intentarIngresar();
+    http.expectOne(`${environment.apiUrl}/auth/login`).error(new ProgressEvent('error'), { status: 0 });
+    await fixture.whenStable();
+
+    expect(mensajeDeError()).toContain('No se pudo conectar con el servidor');
+  });
+
+  it('si la API rechaza sin detalle o falla, muestra un mensaje propio', async () => {
+    await intentarIngresar();
+    http.expectOne(`${environment.apiUrl}/auth/login`).flush(null, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+    expect(mensajeDeError()).toContain('Correo o contraseña incorrectos');
+
+    await enviar();
+    http.expectOne(`${environment.apiUrl}/auth/login`).flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(mensajeDeError()).toContain('Ocurrió un error inesperado');
+  });
 });
