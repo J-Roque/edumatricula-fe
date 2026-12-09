@@ -1,0 +1,94 @@
+<dialog
+  #dialogo
+  class="formulario"
+  aria-labelledby="formulario-curso-titulo"
+  (cancel)="cancelar($event)"
+>
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <header class="formulario__encabezado">
+      <h2 id="formulario-curso-titulo">{{ editando() ? 'Editar curso' : 'Nuevo curso' }}</h2>
+      <button
+        class="boton boton--texto boton--sm boton--icono"
+        type="button"
+        aria-label="Cerrar"
+        (click)="cancelar()"
+      >
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="formulario__cuerpo">
+      <app-campo
+        etiqueta="Código"
+        para="cur-codigo"
+        [obligatorio]="true"
+        [error]="errorDe('codigo')"
+      >
+        <input
+          id="cur-codigo"
+          class="control"
+          formControlName="codigo"
+          placeholder="GA101"
+          autocomplete="off"
+        />
+      </app-campo>
+
+      <app-campo
+        etiqueta="Créditos"
+        para="cur-creditos"
+        [obligatorio]="true"
+        [error]="errorDe('creditos')"
+      >
+        <input id="cur-creditos" class="control" type="number" min="1" formControlName="creditos" />
+      </app-campo>
+
+      <app-campo
+        class="formulario__ancho"
+        etiqueta="Nombre"
+        para="cur-nombre"
+        [obligatorio]="true"
+        [error]="errorDe('nombre')"
+      >
+        <input id="cur-nombre" class="control" formControlName="nombre" autocomplete="off" />
+      </app-campo>
+
+      <fieldset class="formulario__ancho prerrequisitos">
+        <legend>Prerrequisitos</legend>
+        <p class="prerrequisitos__ayuda">
+          El estudiante debe tener aprobados estos cursos para matricularse.
+          @if (editando()) {
+            Los ya asignados no se pueden quitar.
+          }
+        </p>
+        @if (opciones().length === 0) {
+          <p class="prerrequisitos__vacio">No hay otros cursos activos.</p>
+        } @else {
+          <ul class="prerrequisitos__lista">
+            @for (opcion of opciones(); track opcion.id) {
+              <li>
+                <label class="prerrequisitos__opcion">
+                  <input
+                    type="checkbox"
+                    [checked]="marcado(opcion.id)"
+                    [disabled]="asignados().has(opcion.id)"
+                    (change)="alternar(opcion.id)"
+                  />
+                  <span
+                    ><strong>{{ opcion.codigo }}</strong> {{ opcion.nombre }}</span
+                  >
+                </label>
+              </li>
+            }
+          </ul>
+        }
+      </fieldset>
+    </div>
+
+    <footer class="formulario__acciones">
+      <button class="boton boton--secundario" type="button" (click)="cancelar()">Cancelar</button>
+      <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Registrar' }}
+      </button>
+    </footer>
+  </form>
+</dialog>
