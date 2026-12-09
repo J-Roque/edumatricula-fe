@@ -135,9 +135,11 @@ export class RegistroNotas {
     this.cargar(id);
   }
 
-  private cargar(id: number): void {
-    this.cargandoNotas.set(true);
-    this.datos.set(null);
+  private cargar(id: number, silencioso = false): void {
+    if (!silencioso) {
+      this.cargandoNotas.set(true);
+      this.datos.set(null);
+    }
     this.errorServidor.set(null);
     this.servicio.notas(id).subscribe({
       next: (datos) => {
@@ -209,7 +211,7 @@ export class RegistroNotas {
         this.notificaciones.exito(
           cambios.length === 1 ? 'Se guardó 1 nota.' : `Se guardaron ${cambios.length} notas.`,
         );
-        this.cargar(id);
+        this.cargar(id, true);
       },
       error: (error: HttpErrorResponse) => {
         this.enviando.set(false);
