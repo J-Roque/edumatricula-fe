@@ -1,0 +1,124 @@
+:host {
+  display: grid;
+  gap: var(--espacio-4);
+}
+
+.vacio {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.seleccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-4);
+}
+
+.seleccion__campo {
+  display: grid;
+  gap: var(--espacio-1);
+  flex: 1 1 20rem;
+  max-width: 32rem;
+}
+
+.seleccion__etiqueta {
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+
+.seleccion__detalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.detalle {
+  display: block;
+  color: var(--texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: normal;
+}
+
+.evaluaciones {
+  display: grid;
+  gap: var(--espacio-3);
+  max-width: 40rem;
+}
+
+.evaluaciones__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.evaluaciones__nombre {
+  flex: 1;
+}
+
+.evaluaciones__peso {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  width: 7rem;
+}
+
+.evaluaciones__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.evaluaciones__suma {
+  font-size: var(--texto-sm);
+}
+
+.evaluaciones__suma--error {
+  color: var(--peligro, #dc2626);
+}
+
+.nota-columna {
+  text-align: center;
+  min-width: 7rem;
+}
+
+.nota {
+  width: 5rem;
+  text-align: center;
+}
+
+.nota--error {
+  border-color: var(--peligro, #dc2626);
+}
+
+.nota__error {
+  display: block;
+  margin-top: var(--espacio-1);
+  color: var(--peligro, #dc2626);
+  font-size: var(--texto-xs);
+}
+
+.error-servidor {
+  margin: var(--espacio-3) 0 0;
+  color: var(--peligro, #dc2626);
+  font-size: var(--texto-sm);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-4);
+}
+
+.acciones__texto {
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+}

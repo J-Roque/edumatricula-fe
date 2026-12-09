@@ -1,0 +1,88 @@
+<dialog
+  #dialogo
+  class="formulario"
+  aria-labelledby="formulario-periodo-titulo"
+  (cancel)="cancelar($event)"
+>
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <header class="formulario__encabezado">
+      <h2 id="formulario-periodo-titulo">Nuevo periodo</h2>
+      <button
+        class="boton boton--texto boton--sm boton--icono"
+        type="button"
+        aria-label="Cerrar"
+        (click)="cancelar()"
+      >
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="formulario__cuerpo">
+      <app-campo
+        etiqueta="Código"
+        para="per-codigo"
+        [obligatorio]="true"
+        [error]="errorDe('codigo')"
+      >
+        <input
+          id="per-codigo"
+          class="control"
+          formControlName="codigo"
+          placeholder="2027-I"
+          autocomplete="off"
+        />
+      </app-campo>
+
+      <app-campo
+        etiqueta="Máximo de créditos"
+        para="per-creditos"
+        ayuda="Por estudiante en el periodo"
+        [obligatorio]="true"
+        [error]="errorDe('maxCreditos')"
+      >
+        <input
+          id="per-creditos"
+          class="control"
+          type="number"
+          min="1"
+          formControlName="maxCreditos"
+        />
+      </app-campo>
+
+      <app-campo
+        etiqueta="Inicio de matrícula"
+        para="per-inicio"
+        [obligatorio]="true"
+        [error]="errorDe('inicioMatricula')"
+      >
+        <input id="per-inicio" class="control" type="date" formControlName="inicioMatricula" />
+      </app-campo>
+
+      <app-campo
+        etiqueta="Fin de matrícula"
+        para="per-fin"
+        [obligatorio]="true"
+        [error]="errorDe('finMatricula')"
+      >
+        <input id="per-fin" class="control" type="date" formControlName="finMatricula" />
+      </app-campo>
+
+      <app-campo
+        etiqueta="Fin del retiro"
+        para="per-retiro"
+        ayuda="Último día en que el estudiante puede retirarse de una sección"
+        [obligatorio]="true"
+        [error]="errorDe('finRetiro')"
+      >
+        <input id="per-retiro" class="control" type="date" formControlName="finRetiro" />
+      </app-campo>
+    </div>
+
+    <footer class="formulario__acciones">
+      <button class="boton boton--secundario" type="button" (click)="cancelar()">Cancelar</button>
+      <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Guardando…' : 'Crear periodo' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

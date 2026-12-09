@@ -1,0 +1,104 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono"><app-icono nombre="libro" /></span>
+    <div class="encabezado__textos">
+      <h1>Cursos</h1>
+      <p>{{ cursos().length }} registrados · {{ conPrerrequisitos() }} con prerrequisitos</p>
+    </div>
+  </div>
+  <div class="encabezado__acciones">
+    <button class="boton boton--primario" type="button" (click)="nuevo()">
+      <app-icono nombre="mas" [tamano]="18" />
+      Nuevo curso
+    </button>
+  </div>
+</header>
+
+<app-tarjeta>
+  <div class="filtros">
+    <label class="buscador filtros__buscador">
+      <span class="solo-lector">Buscar curso</span>
+      <app-icono nombre="buscar" [tamano]="18" />
+      <input
+        class="control"
+        type="search"
+        placeholder="Buscar por código o nombre"
+        [value]="busqueda()"
+        (input)="buscar($any($event.target).value)"
+      />
+    </label>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Código</th>
+          <th scope="col">Curso</th>
+          <th scope="col" class="numero">Créditos</th>
+          <th scope="col">Prerrequisitos</th>
+          <th scope="col">Estado</th>
+          <th scope="col"><span class="solo-lector">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (curso of filasVisibles(); track curso.id) {
+          <tr>
+            <td>
+              <strong>{{ curso.codigo }}</strong>
+            </td>
+            <td>{{ curso.nombre }}</td>
+            <td class="numero">{{ curso.creditos }}</td>
+            <td>
+              @for (prerrequisito of curso.prerrequisitos; track prerrequisito.id) {
+                <span class="requisito" [title]="prerrequisito.nombre">{{
+                  prerrequisito.codigo
+                }}</span>
+              } @empty {
+                <span class="sin-requisito">Ninguno</span>
+              }
+            </td>
+            <td>
+              <app-insignia [tono]="curso.activo ? 'exito' : 'neutro'">
+                {{ curso.activo ? 'Activo' : 'Inactivo' }}
+              </app-insignia>
+            </td>
+            <td class="numero">
+              <button
+                class="boton boton--texto boton--sm boton--icono"
+                type="button"
+                title="Editar"
+                [attr.aria-label]="'Editar el curso ' + curso.codigo"
+                (click)="editar(curso)"
+              >
+                <app-icono nombre="editar" [tamano]="16" />
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="tabla-vacia" colspan="6">
+              @if (cargando()) {
+                Cargando cursos…
+              } @else if (cursos().length === 0) {
+                Todavía no hay cursos registrados.
+              } @else {
+                Ningún curso coincide con la búsqueda.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [total]="filtrados().length" [tamano]="filasPorPagina" [(pagina)]="pagina" />
+</app-tarjeta>
+
+<app-formulario-curso
+  [abierto]="formularioAbierto()"
+  [curso]="enEdicion()"
+  [cursos]="cursos()"
+  (guardado)="guardado($event)"
+  (cancelado)="formularioAbierto.set(false)"
+/>

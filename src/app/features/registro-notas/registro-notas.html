@@ -1,0 +1,213 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono"><app-icono nombre="notas" /></span>
+    <div class="encabezado__textos">
+      <h1>Registro de notas</h1>
+      <p>Elige una de tus secciones y registra las notas de cada evaluación, de 0 a 20.</p>
+    </div>
+  </div>
+</header>
+
+@if (cargandoSecciones()) {
+  <app-tarjeta><p class="vacio">Cargando tus secciones…</p></app-tarjeta>
+} @else if (secciones().length === 0) {
+  <app-tarjeta>
+    <p class="vacio">
+      Todavía no tienes secciones asignadas. Secretaría Académica las asigna al armar el periodo.
+    </p>
+  </app-tarjeta>
+} @else {
+  <app-tarjeta>
+    <div class="seleccion">
+      <label class="seleccion__campo">
+        <span class="seleccion__etiqueta">Sección</span>
+        <select class="control" (change)="elegirSeccion(+$any($event.target).value)">
+          @for (opcion of secciones(); track opcion.id) {
+            <option [value]="opcion.id" [selected]="opcion.id === seccionId()">
+              {{ opcion.codigo }} · {{ opcion.cursoNombre }} ({{ opcion.periodoCodigo }})
+            </option>
+          }
+        </select>
+      </label>
+      @if (seccion(); as actual) {
+        <div class="seleccion__detalle">
+          <span>{{ actual.cursoCodigo }} · {{ actual.creditos }} créditos</span>
+          @if (actual.aula) {
+            <span>{{ actual.aula }}</span>
+          }
+          @for (bloque of actual.horarios; track $index) {
+            <app-insignia tono="info">{{ formatearBloque(bloque) }}</app-insignia>
+          }
+        </div>
+      }
+    </div>
+  </app-tarjeta>
+
+  @if (cargandoNotas()) {
+    <app-tarjeta><p class="vacio">Cargando las notas de la sección…</p></app-tarjeta>
+  } @else if (datos(); as datos) {
+    @if (datos.evaluaciones.length === 0) {
+      <app-tarjeta
+        titulo="Evaluaciones de la sección"
+        subtitulo="Antes de registrar notas, define las evaluaciones y su peso. Los pesos deben sumar 100 %."
+      >
+        <div class="evaluaciones">
+          @for (fila of filas(); track $index; let i = $index) {
+            <div class="evaluaciones__fila">
+              <label class="evaluaciones__nombre">
+                <span class="solo-lector">Nombre de la evaluación {{ i + 1 }}</span>
+                <input
+                  class="control"
+                  type="text"
+                  maxlength="100"
+                  placeholder="Nombre de la evaluación"
+                  [value]="fila.nombre"
+                  (input)="cambiarFila(i, 'nombre', $any($event.target).value)"
+                />
+              </label>
+              <label class="evaluaciones__peso">
+                <span class="solo-lector">Peso de la evaluación {{ i + 1 }}</span>
+                <input
+                  class="control"
+                  type="number"
+                  min="1"
+                  max="100"
+                  placeholder="Peso"
+                  [value]="fila.peso"
+                  (input)="cambiarFila(i, 'peso', $any($event.target).value)"
+                />
+                <span>%</span>
+              </label>
+              <button
+                class="boton boton--texto boton--sm boton--icono"
+                type="button"
+                title="Quitar"
+                [attr.aria-label]="'Quitar la evaluación ' + (i + 1)"
+                [disabled]="filas().length === 1"
+                (click)="quitarFila(i)"
+              >
+                <app-icono nombre="cerrar" [tamano]="16" />
+              </button>
+            </div>
+          }
+          <div class="evaluaciones__pie">
+            <button class="boton boton--texto" type="button" (click)="agregarFila()">
+              <app-icono nombre="mas" [tamano]="16" />
+              Agregar evaluación
+            </button>
+            <span
+              class="evaluaciones__suma"
+              [class.evaluaciones__suma--error]="sumaPesos() !== 100"
+            >
+              Suma de pesos: <strong>{{ sumaPesos() }} %</strong>
+              @if (sumaPesos() !== 100) {
+                · debe ser 100 %
+              }
+            </span>
+          </div>
+          @if (errorServidor()) {
+            <p class="error-servidor" role="alert">{{ errorServidor() }}</p>
+          }
+          <div class="acciones">
+            <button
+              class="boton boton--primario"
+              type="button"
+              [disabled]="!evaluacionesValidas() || enviando()"
+              (click)="guardarEvaluaciones()"
+            >
+              {{ enviando() ? 'Guardando…' : 'Guardar evaluaciones' }}
+            </button>
+          </div>
+        </div>
+      </app-tarjeta>
+    } @else {
+      <app-tarjeta
+        titulo="Notas de la sección"
+        [subtitulo]="
+          avance().registradas +
+          ' de ' +
+          avance().total +
+          ' notas registradas · ' +
+          datos.estudiantes.length +
+          ' estudiantes matriculados'
+        "
+      >
+        @if (datos.estudiantes.length === 0) {
+          <p class="vacio">Esta sección todavía no tiene estudiantes matriculados.</p>
+        } @else {
+          <div class="tabla-contenedor">
+            <table class="tabla">
+              <thead>
+                <tr>
+                  <th scope="col">Estudiante</th>
+                  @for (evaluacion of datos.evaluaciones; track evaluacion.id) {
+                    <th scope="col" class="nota-columna">
+                      {{ evaluacion.nombre }}
+                      <small class="detalle">{{ evaluacion.peso }} %</small>
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (estudiante of datos.estudiantes; track estudiante.matriculaId) {
+                  <tr>
+                    <td>
+                      {{ estudiante.apellidos }}, {{ estudiante.nombres }}
+                      <small class="detalle">{{ estudiante.codigo }}</small>
+                    </td>
+                    @for (evaluacion of datos.evaluaciones; track evaluacion.id) {
+                      @let celda = clave(estudiante.matriculaId, evaluacion.id);
+                      <td class="nota-columna">
+                        <input
+                          class="control nota"
+                          type="text"
+                          inputmode="decimal"
+                          placeholder="—"
+                          [class.nota--error]="errores()[celda]"
+                          [value]="valores()[celda] ?? ''"
+                          [attr.aria-label]="
+                            'Nota de ' + estudiante.nombres + ' en ' + evaluacion.nombre
+                          "
+                          [attr.aria-invalid]="!!errores()[celda]"
+                          [title]="errores()[celda] ?? ''"
+                          (input)="escribirNota(celda, $any($event.target).value)"
+                        />
+                        @if (errores()[celda]; as error) {
+                          <small class="nota__error">{{ error }}</small>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (errorServidor()) {
+            <p class="error-servidor" role="alert">{{ errorServidor() }}</p>
+          }
+          <div class="acciones">
+            <span class="acciones__texto">
+              @if (hayErrores()) {
+                Corrige las notas marcadas antes de guardar.
+              } @else if (cambios().length > 0) {
+                {{ cambios().length }}
+                {{ cambios().length === 1 ? 'nota por guardar' : 'notas por guardar' }}
+              } @else {
+                No hay cambios por guardar.
+              }
+            </span>
+            <button
+              class="boton boton--primario"
+              type="button"
+              [disabled]="cambios().length === 0 || hayErrores() || enviando()"
+              (click)="guardarNotas()"
+            >
+              <app-icono nombre="check" [tamano]="18" />
+              {{ enviando() ? 'Guardando…' : 'Guardar notas' }}
+            </button>
+          </div>
+        }
+      </app-tarjeta>
+    }
+  }
+}

@@ -1,0 +1,254 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono"><app-icono nombre="matricula" /></span>
+    <div class="encabezado__textos">
+      <h1>Matrícula</h1>
+      @if (periodo(); as periodo) {
+        <p>
+          Periodo {{ periodo.codigo }} · Matrícula del
+          {{ formatearFecha(periodo.inicioMatricula) }} al
+          {{ formatearFecha(periodo.finMatricula) }}
+        </p>
+      } @else {
+        <p>Elige las secciones del periodo en las que quieres matricularte.</p>
+      }
+    </div>
+  </div>
+</header>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <app-tarjeta>
+      <p class="tabla-vacia">Cargando la oferta del periodo…</p>
+    </app-tarjeta>
+  }
+
+  @case ('sin-periodo') {
+    <app-tarjeta>
+      <div class="aviso-vacio">
+        <span class="aviso-vacio__icono"><app-icono nombre="calendario" [tamano]="24" /></span>
+        <h2>No hay matrícula abierta</h2>
+        <p>
+          Cuando Secretaría Académica abra la matrícula de un periodo, aquí verás las secciones
+          disponibles.
+        </p>
+      </div>
+    </app-tarjeta>
+  }
+
+  @case ('error') {
+    <app-tarjeta>
+      <div class="aviso-vacio">
+        <span class="aviso-vacio__icono"><app-icono nombre="alerta" [tamano]="24" /></span>
+        <h2>No se pudo cargar la oferta</h2>
+        <p>Revisa tu conexión e inténtalo otra vez.</p>
+        <button class="boton boton--contorno" type="button" (click)="cargar()">Reintentar</button>
+      </div>
+    </app-tarjeta>
+  }
+
+  @case ('lista') {
+    <section class="rejilla rejilla--4" aria-label="Resumen de créditos">
+      <app-tarjeta-resumen
+        etiqueta="Créditos matriculados"
+        [valor]="creditosMatriculados()"
+        icono="check"
+        color="verde"
+        [detalle]="matriculadas().length + (matriculadas().length === 1 ? ' curso' : ' cursos')"
+      />
+      <app-tarjeta-resumen
+        etiqueta="Créditos elegidos"
+        [valor]="creditosElegidos()"
+        icono="matricula"
+        color="azul"
+        [detalle]="
+          seleccionadas().length +
+          (seleccionadas().length === 1 ? ' sección por confirmar' : ' secciones por confirmar')
+        "
+      />
+      <app-tarjeta-resumen
+        etiqueta="Límite del periodo"
+        [valor]="maxCreditos()"
+        icono="grafico"
+        color="violeta"
+        detalle="créditos como máximo"
+      />
+      <app-tarjeta-resumen
+        etiqueta="Secciones con cupo"
+        [valor]="conCupo()"
+        icono="capas"
+        color="naranja"
+        [detalle]="'de ' + oferta().length + ' en la oferta'"
+      />
+    </section>
+
+    <app-tarjeta
+      titulo="Oferta del periodo"
+      subtitulo="Marca una sección por curso y confirma tu matrícula."
+    >
+      <div class="filtros">
+        <label class="buscador filtros__buscador">
+          <span class="solo-lector">Buscar curso</span>
+          <app-icono nombre="buscar" [tamano]="18" />
+          <input
+            class="control"
+            type="search"
+            placeholder="Buscar por curso, código, sección o docente"
+            [value]="busqueda()"
+            (input)="busqueda.set($any($event.target).value)"
+          />
+        </label>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col"><span class="solo-lector">Elegir</span></th>
+              <th scope="col">Curso</th>
+              <th scope="col">Sección</th>
+              <th scope="col">Horario</th>
+              <th scope="col">Docente</th>
+              <th scope="col" class="numero">Créditos</th>
+              <th scope="col" class="numero">Cupos</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (seccion of filtradas(); track seccion.seccionId) {
+              <tr [class.fila-elegida]="elegida(seccion)">
+                <td>
+                  <input
+                    class="casilla"
+                    type="checkbox"
+                    [checked]="elegida(seccion) || seccion.matriculado"
+                    [disabled]="bloqueo(seccion) !== null || enviando()"
+                    [attr.aria-label]="
+                      'Elegir ' + seccion.cursoNombre + ', sección ' + seccion.seccionCodigo
+                    "
+                    (change)="alternar(seccion)"
+                  />
+                </td>
+                <td class="fuerte">
+                  {{ seccion.cursoNombre }}
+                  <small class="detalle">{{ seccion.cursoCodigo }}</small>
+                  @if (seccion.prerrequisitos.length > 0) {
+                    <small class="detalle">Requiere: {{ seccion.prerrequisitos.join(', ') }}</small>
+                  }
+                </td>
+                <td>
+                  <span class="mono">{{ seccion.seccionCodigo }}</span>
+                  <small class="detalle">{{ seccion.aula }}</small>
+                </td>
+                <td>
+                  @for (bloque of seccion.horarios; track $index) {
+                    <span class="bloque">{{ formatearBloque(bloque) }}</span>
+                  }
+                </td>
+                <td>{{ seccion.docenteNombre }}</td>
+                <td class="numero">{{ seccion.creditos }}</td>
+                <td class="numero">{{ seccion.disponibles }} / {{ seccion.vacantes }}</td>
+                <td>
+                  @switch (bloqueo(seccion)) {
+                    @case ('Matriculado') {
+                      <app-insignia tono="exito">Matriculado</app-insignia>
+                      @if (puedeRetirarse() && seccion.matriculaId) {
+                        <button
+                          class="boton boton--texto retirar"
+                          type="button"
+                          [disabled]="enRetiro() || enviando()"
+                          [attr.aria-label]="'Retirarme de ' + seccion.cursoNombre"
+                          (click)="retirando.set(seccion)"
+                        >
+                          Retirarme
+                        </button>
+                      }
+                    }
+                    @case ('Sin cupos') {
+                      <app-insignia tono="peligro">Sin cupos</app-insignia>
+                    }
+                    @case ('Curso ya matriculado') {
+                      <app-insignia tono="neutro">Curso ya matriculado</app-insignia>
+                    }
+                    @default {
+                      @if (elegida(seccion)) {
+                        <app-insignia tono="info">Elegida</app-insignia>
+                      } @else {
+                        <app-insignia tono="neutro">Disponible</app-insignia>
+                      }
+                    }
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="tabla-vacia" colspan="8">
+                  @if (oferta().length === 0) {
+                    Este periodo todavía no tiene secciones.
+                  } @else {
+                    Ningún curso coincide con la búsqueda.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div tarjeta-pie class="pie">
+        <div class="pie__resumen" aria-live="polite">
+          <p>
+            <strong>{{ seleccionadas().length }}</strong>
+            {{ seleccionadas().length === 1 ? 'sección elegida' : 'secciones elegidas' }} ·
+            <strong>{{ creditosElegidos() }}</strong> créditos · Total con lo matriculado:
+            <strong>{{ creditosTotales() }}</strong> de {{ maxCreditos() }}
+          </p>
+          @if (superaLimite()) {
+            <p class="pie__alerta" role="alert">
+              <app-icono nombre="alerta" [tamano]="16" />
+              Superas el límite de {{ maxCreditos() }} créditos del periodo. Quita alguna sección.
+            </p>
+          }
+        </div>
+        <div class="pie__acciones">
+          <button
+            class="boton boton--texto"
+            type="button"
+            [disabled]="seleccionadas().length === 0 || enviando()"
+            (click)="limpiar()"
+          >
+            Limpiar
+          </button>
+          <button
+            class="boton boton--primario"
+            type="button"
+            [disabled]="!puedeEnviar()"
+            (click)="confirmando.set(true)"
+          >
+            <app-icono nombre="check" [tamano]="18" />
+            {{ enviando() ? 'Matriculando…' : 'Matricularme' }}
+          </button>
+        </div>
+      </div>
+    </app-tarjeta>
+  }
+}
+
+<app-dialogo-confirmacion
+  [abierto]="confirmando()"
+  titulo="Confirmar matrícula"
+  [mensaje]="mensajeConfirmacion()"
+  textoConfirmar="Matricularme"
+  (confirmado)="matricular()"
+  (cancelado)="confirmando.set(false)"
+/>
+
+<app-dialogo-confirmacion
+  [abierto]="retirando() !== null"
+  titulo="Retirarme del curso"
+  [mensaje]="mensajeRetiro()"
+  textoConfirmar="Retirarme"
+  [peligroso]="true"
+  (confirmado)="retirar()"
+  (cancelado)="retirando.set(null)"
+/>

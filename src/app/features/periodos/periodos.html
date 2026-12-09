@@ -1,0 +1,73 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono"><app-icono nombre="calendario" /></span>
+    <div class="encabezado__textos">
+      <h1>Periodos</h1>
+      <p>{{ periodos().length }} registrados · {{ abiertos() }} abiertos</p>
+    </div>
+  </div>
+  <div class="encabezado__acciones">
+    <button class="boton boton--primario" type="button" (click)="formularioAbierto.set(true)">
+      <app-icono nombre="mas" [tamano]="18" />
+      Nuevo periodo
+    </button>
+  </div>
+</header>
+
+<app-tarjeta>
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Periodo</th>
+          <th scope="col">Matrícula</th>
+          <th scope="col">Retiro hasta</th>
+          <th scope="col" class="numero">Máx. créditos</th>
+          <th scope="col">Estado</th>
+          <th scope="col"><span class="solo-lector">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (periodo of periodos(); track periodo.id) {
+          <tr>
+            <td>
+              <strong>{{ periodo.codigo }}</strong>
+            </td>
+            <td>
+              {{ formatearFecha(periodo.inicioMatricula) }} al
+              {{ formatearFecha(periodo.finMatricula) }}
+            </td>
+            <td>{{ formatearFecha(periodo.finRetiro) }}</td>
+            <td class="numero">{{ periodo.maxCreditos }}</td>
+            <td>
+              <app-insignia [tono]="periodo.estado === 'ABIERTO' ? 'exito' : 'neutro'">
+                {{ periodo.estado === 'ABIERTO' ? 'Abierto' : 'Cerrado' }}
+              </app-insignia>
+            </td>
+            <td class="numero">
+              <a
+                class="boton boton--texto boton--sm"
+                routerLink="/secretaria/secciones"
+                [queryParams]="{ periodo: periodo.id }"
+              >
+                Ver secciones
+              </a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="tabla-vacia" colspan="6">
+              {{ cargando() ? 'Cargando periodos…' : 'Todavía no hay periodos registrados.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-tarjeta>
+
+<app-formulario-periodo
+  [abierto]="formularioAbierto()"
+  (guardado)="guardado($event)"
+  (cancelado)="formularioAbierto.set(false)"
+/>
