@@ -11,6 +11,7 @@ export type NombreIcono =
   | 'check'
   | 'derecha'
   | 'descargar'
+  | 'editar'
   | 'grafico'
   | 'info'
   | 'inicio'

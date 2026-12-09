@@ -1,0 +1,76 @@
+<dialog #dialogo class="formulario" aria-labelledby="formulario-estudiante-titulo" (cancel)="cancelar($event)">
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <header class="formulario__encabezado">
+      <h2 id="formulario-estudiante-titulo">{{ editando() ? 'Editar estudiante' : 'Nuevo estudiante' }}</h2>
+      <button class="boton boton--texto boton--sm boton--icono" type="button" aria-label="Cerrar" (click)="cancelar()">
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="formulario__cuerpo">
+      <app-campo etiqueta="Nombres" para="est-nombres" [obligatorio]="true" [error]="errorDe('nombres')">
+        <input id="est-nombres" class="control" formControlName="nombres" autocomplete="off" />
+      </app-campo>
+
+      <app-campo etiqueta="Apellidos" para="est-apellidos" [obligatorio]="true" [error]="errorDe('apellidos')">
+        <input id="est-apellidos" class="control" formControlName="apellidos" autocomplete="off" />
+      </app-campo>
+
+      <app-campo etiqueta="DNI" para="est-dni" [obligatorio]="true" [error]="errorDe('dni')">
+        <input id="est-dni" class="control" formControlName="dni" inputmode="numeric" maxlength="8" autocomplete="off" />
+      </app-campo>
+
+      <app-campo etiqueta="Teléfono" para="est-telefono" [obligatorio]="true" [error]="errorDe('telefono')">
+        <input id="est-telefono" class="control" formControlName="telefono" inputmode="tel" maxlength="9" autocomplete="off" />
+      </app-campo>
+
+      <app-campo
+        class="formulario__ancho"
+        etiqueta="Carrera"
+        para="est-carrera"
+        [obligatorio]="true"
+        [error]="errorDe('carrera')"
+      >
+        <input id="est-carrera" class="control" formControlName="carrera" list="est-carreras" autocomplete="off" />
+        <datalist id="est-carreras">
+          @for (carrera of carreras(); track carrera) {
+            <option [value]="carrera"></option>
+          }
+        </datalist>
+      </app-campo>
+
+      <app-campo
+        etiqueta="Correo institucional"
+        para="est-correo"
+        ayuda="Con este correo inicia sesión"
+        [obligatorio]="true"
+        [error]="errorDe('correo')"
+      >
+        <input id="est-correo" class="control" type="email" formControlName="correo" autocomplete="off" />
+      </app-campo>
+
+      <app-campo etiqueta="Correo personal" para="est-correo-per" [obligatorio]="true" [error]="errorDe('correo_per')">
+        <input id="est-correo-per" class="control" type="email" formControlName="correo_per" autocomplete="off" />
+      </app-campo>
+
+      @if (!editando()) {
+        <app-campo
+          class="formulario__ancho"
+          etiqueta="Contraseña inicial"
+          para="est-password"
+          ayuda="Si la dejas vacía será Est + DNI + ! (por ejemplo, Est12345678!)"
+          [error]="errorDe('passwordInicial')"
+        >
+          <input id="est-password" class="control" type="password" formControlName="passwordInicial" autocomplete="new-password" />
+        </app-campo>
+      }
+    </div>
+
+    <footer class="formulario__acciones">
+      <button class="boton boton--secundario" type="button" (click)="cancelar()">Cancelar</button>
+      <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Registrar' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

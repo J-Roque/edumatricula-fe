@@ -1,0 +1,143 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono"><app-icono nombre="usuarios" /></span>
+    <div class="encabezado__textos">
+      <h1>Estudiantes</h1>
+      <p>{{ estudiantes().length }} registrados · {{ activos() }} activos</p>
+    </div>
+  </div>
+  <div class="encabezado__acciones">
+    <button class="boton boton--primario" type="button" (click)="nuevo()">
+      <app-icono nombre="mas" [tamano]="18" />
+      Nuevo estudiante
+    </button>
+  </div>
+</header>
+
+<app-tarjeta>
+  <div class="filtros">
+    <label class="buscador filtros__buscador">
+      <span class="solo-lector">Buscar estudiante</span>
+      <app-icono nombre="buscar" [tamano]="18" />
+      <input
+        class="control"
+        type="search"
+        placeholder="Buscar por nombre, código, DNI o correo"
+        [value]="busqueda()"
+        (input)="buscar($any($event.target).value)"
+      />
+    </label>
+    <div class="segmentado" role="group" aria-label="Estado">
+      @for (opcion of opcionesEstado; track opcion.valor) {
+        <button type="button" [attr.aria-pressed]="estado() === opcion.valor" (click)="filtrarPorEstado(opcion.valor)">
+          {{ opcion.etiqueta }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Estudiante</th>
+          <th scope="col">DNI</th>
+          <th scope="col">Carrera</th>
+          <th scope="col">Contacto</th>
+          <th scope="col">Estado</th>
+          <th scope="col"><span class="solo-lector">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (estudiante of filasVisibles(); track estudiante.id) {
+          <tr>
+            <td>
+              <div class="persona">
+                <span class="persona__avatar" aria-hidden="true">{{ estudiante.nombres.charAt(0) }}</span>
+                <span>
+                  {{ estudiante.nombres }} {{ estudiante.apellidos }}
+                  <small class="persona__detalle">{{ estudiante.codigo }}</small>
+                </span>
+              </div>
+            </td>
+            <td class="mono">{{ estudiante.dni }}</td>
+            <td>{{ estudiante.carrera }}</td>
+            <td>
+              {{ estudiante.correo }}
+              <small class="persona__detalle">{{ estudiante.telefono }}</small>
+            </td>
+            <td>
+              <app-insignia [tono]="estudiante.activo ? 'exito' : 'neutro'">
+                {{ estudiante.activo ? 'Activo' : 'Inactivo' }}
+              </app-insignia>
+            </td>
+            <td class="numero">
+              <div class="acciones">
+                <button
+                  class="boton boton--texto boton--sm boton--icono"
+                  type="button"
+                  title="Editar"
+                  [attr.aria-label]="'Editar a ' + estudiante.nombres + ' ' + estudiante.apellidos"
+                  (click)="editar(estudiante)"
+                >
+                  <app-icono nombre="editar" [tamano]="16" />
+                </button>
+                @if (estudiante.activo) {
+                  <button
+                    class="boton boton--texto boton--sm"
+                    type="button"
+                    [attr.aria-label]="'Desactivar a ' + estudiante.nombres + ' ' + estudiante.apellidos"
+                    (click)="porDesactivar.set(estudiante)"
+                  >
+                    Desactivar
+                  </button>
+                } @else {
+                  <button
+                    class="boton boton--texto boton--sm"
+                    type="button"
+                    [attr.aria-label]="'Activar a ' + estudiante.nombres + ' ' + estudiante.apellidos"
+                    (click)="activar(estudiante)"
+                  >
+                    Activar
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="tabla-vacia" colspan="6">
+              @if (cargando()) {
+                Cargando estudiantes…
+              } @else if (estudiantes().length === 0) {
+                Todavía no hay estudiantes registrados.
+              } @else {
+                Ningún estudiante coincide con la búsqueda.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [total]="filtrados().length" [tamano]="filasPorPagina" [(pagina)]="pagina" />
+</app-tarjeta>
+
+<app-formulario-estudiante
+  [abierto]="formularioAbierto()"
+  [estudiante]="enEdicion()"
+  [carreras]="carreras()"
+  (guardado)="guardado($event)"
+  (cancelado)="formularioAbierto.set(false)"
+/>
+
+<app-dialogo-confirmacion
+  [abierto]="porDesactivar() !== null"
+  titulo="Desactivar estudiante"
+  [mensaje]="mensajeDesactivar()"
+  textoConfirmar="Desactivar"
+  [peligroso]="true"
+  (confirmado)="confirmarDesactivar()"
+  (cancelado)="porDesactivar.set(null)"
+/>
