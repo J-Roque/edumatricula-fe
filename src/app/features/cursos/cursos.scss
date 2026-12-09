@@ -1,0 +1,28 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+}
+
+.filtros__buscador {
+  flex: 1 1 18rem;
+  max-width: 26rem;
+}
+
+.requisito {
+  display: inline-block;
+  margin: 0 var(--espacio-1) var(--espacio-1) 0;
+  padding: 0.125rem var(--espacio-2);
+  color: var(--primario-700);
+  background: var(--primario-100);
+  border-radius: var(--radio-total);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-medio);
+}
+
+.sin-requisito {
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+}
