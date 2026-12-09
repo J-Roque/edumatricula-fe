@@ -93,7 +93,11 @@ export const routes: Routes = [
             title: 'Mi horario',
             loadComponent: () => import('./features/horario/horario').then((m) => m.Horario),
           },
-          pendiente('notas', 'Mis notas', 'T24', 'Utrilla'),
+          {
+            path: 'notas',
+            title: 'Mis notas',
+            loadComponent: () => import('./features/mis-notas/mis-notas').then((m) => m.MisNotas),
+          },
         ],
       },
     ],

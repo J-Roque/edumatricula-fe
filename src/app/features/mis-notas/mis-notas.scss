@@ -1,0 +1,48 @@
+.rejilla {
+  margin-bottom: var(--espacio-4);
+}
+
+.curso {
+  display: block;
+  margin-bottom: var(--espacio-4);
+}
+
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-6) 0;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.pendiente {
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+  font-style: italic;
+}
+
+.promedio {
+  margin-top: var(--espacio-4);
+  padding-top: var(--espacio-3);
+  color: var(--texto-suave);
+  border-top: 1px solid var(--borde);
+  text-align: right;
+
+  strong {
+    color: var(--texto-fuerte);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .promedio__valor {
+    font-size: var(--texto-lg);
+  }
+
+  .promedio__valor--exito {
+    color: var(--exito);
+  }
+
+  .promedio__valor--peligro {
+    color: var(--peligro);
+  }
+}
