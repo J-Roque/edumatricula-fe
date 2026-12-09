@@ -63,7 +63,11 @@ export const routes: Routes = [
         path: 'estudiante',
         canActivate: [rolGuard('ESTUDIANTE')],
         children: [
-          pendiente('matricula', 'Matrícula', 'T15', 'Utrilla'),
+          {
+            path: 'matricula',
+            title: 'Matrícula',
+            loadComponent: () => import('./features/matricula/matricula').then((m) => m.Matricula),
+          },
           pendiente('horario', 'Mi horario', 'T19', 'Utrilla'),
           pendiente('notas', 'Mis notas', 'T24', 'Utrilla'),
         ],
