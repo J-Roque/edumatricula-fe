@@ -43,6 +43,13 @@ export function formatearBloque(bloque: BloqueHorario): string {
   return `${DIAS[bloque.diaSemana]} ${bloque.horaInicio.slice(0, 5)}–${bloque.horaFin.slice(0, 5)}`;
 }
 
+function hoy(): string {
+  const fecha = new Date();
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
 /**
  * Matrícula del estudiante (HU05, prototipo P3).
  * Muestra la oferta del periodo vigente, deja elegir una sección por curso y envía la matrícula.
@@ -68,6 +75,9 @@ export class Matricula {
   protected readonly elegidas = signal<ReadonlySet<number>>(new Set());
   protected readonly confirmando = signal(false);
   protected readonly enviando = signal(false);
+  /** Sección matriculada de la que el estudiante quiere retirarse (abre el diálogo). */
+  protected readonly retirando = signal<OfertaSeccion | null>(null);
+  protected readonly enRetiro = signal(false);
 
   protected readonly formatearFecha = formatearFecha;
   protected readonly formatearBloque = formatearBloque;
@@ -82,6 +92,17 @@ export class Matricula {
   protected readonly creditosTotales = computed(
     () => this.creditosMatriculados() + this.creditosElegidos(),
   );
+  protected readonly puedeRetirarse = computed(() => {
+    const periodo = this.periodo();
+    return periodo !== null && hoy() <= periodo.finRetiro;
+  });
+
+  protected readonly mensajeRetiro = computed(() => {
+    const seccion = this.retirando();
+    if (!seccion) return '';
+    return `Te retirarás de ${seccion.cursoNombre} (${seccion.seccionCodigo}) y se liberará tu cupo. Esta acción no se puede deshacer. ¿Deseas continuar?`;
+  });
+
   protected readonly maxCreditos = computed(() => this.periodo()?.maxCreditos ?? 0);
   protected readonly superaLimite = computed(() => this.creditosTotales() > this.maxCreditos());
 
@@ -179,6 +200,28 @@ export class Matricula {
           );
         }
         // Los cupos pudieron cambiar mientras el estudiante elegía: se recargan.
+        this.cargarOferta(periodo.id);
+      },
+    });
+  }
+
+  protected retirar(): void {
+    const seccion = this.retirando();
+    const periodo = this.periodo();
+    this.retirando.set(null);
+    if (!seccion?.matriculaId || !periodo) return;
+
+    this.enRetiro.set(true);
+    this.servicio.retirar(seccion.matriculaId).subscribe({
+      next: () => {
+        this.enRetiro.set(false);
+        this.notificaciones.exito(
+          `Te retiraste de ${seccion.cursoNombre} (${seccion.seccionCodigo}).`,
+        );
+        this.cargarOferta(periodo.id);
+      },
+      error: () => {
+        this.enRetiro.set(false);
         this.cargarOferta(periodo.id);
       },
     });
