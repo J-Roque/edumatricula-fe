@@ -1,0 +1,152 @@
+<dialog
+  #dialogo
+  class="formulario"
+  aria-labelledby="formulario-seccion-titulo"
+  (cancel)="cancelar($event)"
+>
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <header class="formulario__encabezado">
+      <h2 id="formulario-seccion-titulo">{{ editando() ? 'Editar sección' : 'Nueva sección' }}</h2>
+      <button
+        class="boton boton--texto boton--sm boton--icono"
+        type="button"
+        aria-label="Cerrar"
+        (click)="cancelar()"
+      >
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="formulario__cuerpo">
+      <app-campo
+        class="formulario__ancho"
+        etiqueta="Curso"
+        para="sec-curso"
+        [obligatorio]="true"
+        [error]="errorDe('cursoId')"
+      >
+        <select id="sec-curso" class="control" formControlName="cursoId">
+          <option [ngValue]="0" disabled>Elige un curso</option>
+          @for (curso of cursosActivos(); track curso.id) {
+            <option [ngValue]="curso.id">
+              {{ curso.codigo }} · {{ curso.nombre }} ({{ curso.creditos }} cr.)
+            </option>
+          }
+        </select>
+      </app-campo>
+
+      <app-campo
+        class="formulario__ancho"
+        etiqueta="Docente"
+        para="sec-docente"
+        [obligatorio]="true"
+        [error]="errorDe('docenteId')"
+      >
+        <select id="sec-docente" class="control" formControlName="docenteId">
+          <option [ngValue]="0" disabled>Elige un docente</option>
+          @for (docente of docentesActivos(); track docente.id) {
+            <option [ngValue]="docente.id">
+              {{ docente.apellidos }}, {{ docente.nombres }} · {{ docente.especialidad }}
+            </option>
+          }
+        </select>
+      </app-campo>
+
+      <app-campo
+        etiqueta="Código"
+        para="sec-codigo"
+        [obligatorio]="true"
+        [error]="errorDe('codigo')"
+      >
+        <input
+          id="sec-codigo"
+          class="control"
+          formControlName="codigo"
+          placeholder="GA101-A"
+          autocomplete="off"
+        />
+      </app-campo>
+
+      <app-campo
+        etiqueta="Vacantes"
+        para="sec-vacantes"
+        [obligatorio]="true"
+        [error]="errorDe('vacantes')"
+      >
+        <input id="sec-vacantes" class="control" type="number" min="1" formControlName="vacantes" />
+      </app-campo>
+
+      <app-campo
+        class="formulario__ancho"
+        etiqueta="Aula"
+        para="sec-aula"
+        [error]="errorDe('aula')"
+      >
+        <input
+          id="sec-aula"
+          class="control"
+          formControlName="aula"
+          placeholder="Laboratorio 2"
+          autocomplete="off"
+        />
+      </app-campo>
+
+      <fieldset class="formulario__ancho horario" formArrayName="horarios">
+        <legend>Horario <span class="horario__obligatorio" aria-hidden="true">*</span></legend>
+        <ul class="horario__lista">
+          @for (bloque of bloques.controls; track bloque; let i = $index) {
+            <li class="horario__bloque" [formGroupName]="i">
+              <label class="solo-lector" [for]="'sec-dia-' + i">Día del bloque {{ i + 1 }}</label>
+              <select class="control" [id]="'sec-dia-' + i" formControlName="diaSemana">
+                @for (dia of dias; track dia.valor) {
+                  <option [value]="dia.valor">{{ dia.etiqueta }}</option>
+                }
+              </select>
+              <label class="solo-lector" [for]="'sec-inicio-' + i"
+                >Hora de inicio del bloque {{ i + 1 }}</label
+              >
+              <input
+                class="control"
+                type="time"
+                [id]="'sec-inicio-' + i"
+                formControlName="horaInicio"
+              />
+              <span aria-hidden="true">a</span>
+              <label class="solo-lector" [for]="'sec-fin-' + i"
+                >Hora de fin del bloque {{ i + 1 }}</label
+              >
+              <input class="control" type="time" [id]="'sec-fin-' + i" formControlName="horaFin" />
+              <button
+                class="boton boton--texto boton--sm boton--icono"
+                type="button"
+                title="Quitar bloque"
+                [attr.aria-label]="'Quitar el bloque ' + (i + 1)"
+                [disabled]="bloques.length === 1"
+                (click)="quitarBloque(i)"
+              >
+                <app-icono nombre="cerrar" [tamano]="16" />
+              </button>
+              @if (errorBloque(i); as error) {
+                <p class="horario__error">{{ error }}</p>
+              }
+            </li>
+          }
+        </ul>
+        <button class="boton boton--texto boton--sm" type="button" (click)="agregarBloque()">
+          <app-icono nombre="mas" [tamano]="16" />
+          Agregar bloque
+        </button>
+        @if (errorDe('horarios'); as error) {
+          <p class="horario__error" role="alert">{{ error }}</p>
+        }
+      </fieldset>
+    </div>
+
+    <footer class="formulario__acciones">
+      <button class="boton boton--secundario" type="button" (click)="cancelar()">Cancelar</button>
+      <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Crear sección' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

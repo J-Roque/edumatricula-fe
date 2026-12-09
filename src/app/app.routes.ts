@@ -53,8 +53,16 @@ export const routes: Routes = [
             title: 'Cursos',
             loadComponent: () => import('./features/cursos/cursos').then((m) => m.Cursos),
           },
-          pendiente('periodos', 'Periodos', 'T08', 'Prado'),
-          pendiente('secciones', 'Secciones y horarios', 'T08', 'Prado'),
+          {
+            path: 'periodos',
+            title: 'Periodos',
+            loadComponent: () => import('./features/periodos/periodos').then((m) => m.Periodos),
+          },
+          {
+            path: 'secciones',
+            title: 'Secciones y horarios',
+            loadComponent: () => import('./features/secciones/secciones').then((m) => m.Secciones),
+          },
           pendiente('reportes', 'Reporte de matriculados', 'T27', 'Utrilla'),
         ],
       },
