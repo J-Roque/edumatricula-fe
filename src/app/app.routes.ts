@@ -41,7 +41,8 @@ export const routes: Routes = [
           {
             path: 'estudiantes',
             title: 'Estudiantes',
-            loadComponent: () => import('./features/estudiantes/estudiantes').then((m) => m.Estudiantes),
+            loadComponent: () =>
+              import('./features/estudiantes/estudiantes').then((m) => m.Estudiantes),
           },
           {
             path: 'docentes',
@@ -69,7 +70,14 @@ export const routes: Routes = [
       {
         path: 'docente',
         canActivate: [rolGuard('DOCENTE')],
-        children: [pendiente('secciones', 'Registro de notas', 'T21', 'Prado')],
+        children: [
+          {
+            path: 'secciones',
+            title: 'Registro de notas',
+            loadComponent: () =>
+              import('./features/registro-notas/registro-notas').then((m) => m.RegistroNotas),
+          },
+        ],
       },
       {
         path: 'estudiante',
@@ -93,6 +101,7 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'Página no encontrada',
-    loadComponent: () => import('./features/no-encontrada/no-encontrada').then((m) => m.NoEncontrada),
+    loadComponent: () =>
+      import('./features/no-encontrada/no-encontrada').then((m) => m.NoEncontrada),
   },
 ];
