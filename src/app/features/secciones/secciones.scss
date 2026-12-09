@@ -1,0 +1,33 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+}
+
+.filtros__periodo {
+  display: grid;
+  gap: var(--espacio-1);
+  min-width: 10rem;
+}
+
+.filtros__etiqueta {
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+
+.filtros__buscador {
+  flex: 1 1 18rem;
+  max-width: 26rem;
+}
+
+.detalle {
+  display: block;
+  color: var(--texto-suave);
+  font-size: var(--texto-xs);
+}
+
+app-insignia {
+  margin: 0 var(--espacio-1) var(--espacio-1) 0;
+}

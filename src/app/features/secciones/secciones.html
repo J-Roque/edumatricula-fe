@@ -1,0 +1,127 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono"><app-icono nombre="capas" /></span>
+    <div class="encabezado__textos">
+      <h1>Secciones y horarios</h1>
+      <p>{{ secciones().length }} secciones · {{ vacantesTotales() }} vacantes en total</p>
+    </div>
+  </div>
+  <div class="encabezado__acciones">
+    <button
+      class="boton boton--primario"
+      type="button"
+      [disabled]="!periodoAbierto()"
+      [title]="periodoAbierto() ? '' : 'Solo se agregan secciones a un periodo abierto'"
+      (click)="nueva()"
+    >
+      <app-icono nombre="mas" [tamano]="18" />
+      Nueva sección
+    </button>
+  </div>
+</header>
+
+<app-tarjeta>
+  <div class="filtros">
+    <label class="filtros__periodo">
+      <span class="filtros__etiqueta">Periodo</span>
+      <select
+        class="control"
+        [value]="periodoId()"
+        (change)="elegirPeriodo(+$any($event.target).value)"
+      >
+        @for (opcion of periodos(); track opcion.id) {
+          <option [value]="opcion.id" [selected]="opcion.id === periodoId()">
+            {{ opcion.codigo }}{{ opcion.estado === 'CERRADO' ? ' (cerrado)' : '' }}
+          </option>
+        }
+      </select>
+    </label>
+    <label class="buscador filtros__buscador">
+      <span class="solo-lector">Buscar sección</span>
+      <app-icono nombre="buscar" [tamano]="18" />
+      <input
+        class="control"
+        type="search"
+        placeholder="Buscar por sección, curso o docente"
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+    </label>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Sección</th>
+          <th scope="col">Curso</th>
+          <th scope="col">Docente</th>
+          <th scope="col">Horario</th>
+          <th scope="col" class="numero">Vacantes</th>
+          <th scope="col"><span class="solo-lector">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (seccion of filtradas(); track seccion.id) {
+          <tr>
+            <td>
+              <strong>{{ seccion.codigo }}</strong>
+              @if (seccion.aula) {
+                <small class="detalle">{{ seccion.aula }}</small>
+              }
+            </td>
+            <td>
+              {{ seccion.cursoNombre }}
+              <small class="detalle"
+                >{{ seccion.cursoCodigo }} · {{ seccion.creditos }} créditos</small
+              >
+            </td>
+            <td>{{ seccion.docenteNombre }}</td>
+            <td>
+              @for (bloque of seccion.horarios; track $index) {
+                <app-insignia tono="info">{{ formatearBloque(bloque) }}</app-insignia>
+              }
+            </td>
+            <td class="numero">{{ seccion.vacantes }}</td>
+            <td class="numero">
+              <button
+                class="boton boton--texto boton--sm boton--icono"
+                type="button"
+                title="Editar"
+                [disabled]="!periodoAbierto()"
+                [attr.aria-label]="'Editar la sección ' + seccion.codigo"
+                (click)="editar(seccion)"
+              >
+                <app-icono nombre="editar" [tamano]="16" />
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="tabla-vacia" colspan="6">
+              @if (cargando()) {
+                Cargando secciones…
+              } @else if (periodos().length === 0) {
+                Primero crea un periodo en la opción Periodos.
+              } @else if (secciones().length === 0) {
+                Este periodo todavía no tiene secciones.
+              } @else {
+                Ninguna sección coincide con la búsqueda.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</app-tarjeta>
+
+<app-formulario-seccion
+  [abierto]="formularioAbierto()"
+  [seccion]="enEdicion()"
+  [periodoId]="periodoId()"
+  [cursos]="cursos()"
+  [docentes]="docentes()"
+  (guardado)="guardada($event)"
+  (cancelado)="formularioAbierto.set(false)"
+/>
