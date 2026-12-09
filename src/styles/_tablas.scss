@@ -1,0 +1,72 @@
+// Tablas de datos (como las de InvCrm: contenedor con borde, cabecera sin fondo,
+// la primera columna resalta y el resto va en gris).
+// Uso: <div class="tabla-contenedor"><table class="tabla">...</table></div> y <app-paginador> encima o debajo.
+
+.tabla-contenedor {
+  width: 100%;
+  overflow: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-md);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: var(--espacio-3) var(--espacio-4);
+    color: var(--texto);
+    font-weight: var(--peso-fuerte);
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--borde);
+  }
+
+  td {
+    padding: var(--espacio-3) var(--espacio-4);
+    color: var(--texto-suave);
+    border-bottom: 1px solid var(--borde);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  td:first-child {
+    color: var(--texto-fuerte);
+    font-weight: var(--peso-medio);
+  }
+
+  tbody tr {
+    transition: background var(--transicion);
+
+    &:hover {
+      background: var(--gris-50);
+    }
+
+    &:last-child td {
+      border-bottom: 0;
+    }
+  }
+
+  .numero {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fuerte {
+    color: var(--texto-fuerte);
+  }
+
+  .mono {
+    font-family: var(--fuente-mono);
+    font-size: var(--texto-sm);
+  }
+}
+
+// Mensaje cuando la tabla no tiene filas.
+.tabla .tabla-vacia,
+.tabla-vacia {
+  padding: var(--espacio-10) var(--espacio-4);
+  color: var(--texto-suave);
+  font-weight: var(--peso-normal);
+  text-align: center;
+}

@@ -1,0 +1,18 @@
+<!-- Marco al estilo de InvCrm: menú en bloque gris y contenido en bloque con borde. -->
+<div class="marco">
+  <app-barra-lateral class="marco__menu" [angosto]="navegacion.angosto()" />
+
+  <div class="marco__principal">
+    <app-barra-superior />
+    <main class="marco__contenido">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<!-- Pantallas pequeñas: el mismo menú (ancho) en un panel lateral. -->
+@if (navegacion.abierto()) {
+  <div class="panel" (click)="navegacion.cerrarMenu()">
+    <app-barra-lateral class="panel__menu" (click)="$event.stopPropagation()" />
+  </div>
+}

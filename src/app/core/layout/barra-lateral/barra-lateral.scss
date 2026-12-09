@@ -1,0 +1,201 @@
+:host {
+  display: block;
+}
+
+.lateral {
+  display: flex;
+  flex-direction: column;
+  width: var(--ancho-menu);
+  height: 100%;
+  padding: var(--espacio-4);
+  background: var(--superficie-menu);
+  border-radius: var(--radio-xl);
+  transition: width 200ms ease;
+}
+
+:host(.angosto) .lateral {
+  width: var(--ancho-menu-angosto);
+}
+
+// Logo y nombre del sistema
+.lateral__marca {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  color: inherit;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+:host(.angosto) .lateral__marca {
+  justify-content: center;
+}
+
+.lateral__logo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--primario-contraste);
+  background: var(--primario);
+  border-radius: var(--radio-lg);
+}
+
+.lateral__nombre {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    color: var(--texto-fuerte);
+    font-size: var(--texto-xl);
+    font-weight: var(--peso-medio);
+    line-height: 1.5rem;
+  }
+
+  span {
+    color: var(--texto-suave);
+    font-size: var(--texto-xs);
+  }
+}
+
+// Opciones del menú
+.lateral__menu {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-height: 0;
+  margin-top: var(--espacio-8);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  color: var(--texto-suave);
+  border-radius: var(--radio-md);
+  user-select: none;
+  transition:
+    background var(--transicion),
+    color var(--transicion);
+
+  &:hover {
+    color: var(--texto);
+    background: var(--resalte);
+    text-decoration: none;
+  }
+}
+
+.opcion__texto {
+  overflow: hidden;
+  font-weight: var(--peso-medio);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opcion--activa,
+.opcion--activa:hover {
+  color: var(--primario-contraste);
+  background: var(--primario);
+}
+
+:host(.angosto) .opcion {
+  justify-content: center;
+  padding: var(--espacio-3) 0;
+}
+
+// Nombre de la opción al pasar el mouse cuando el menú va angosto.
+.opcion[data-etiqueta]::after {
+  content: attr(data-etiqueta);
+  position: fixed;
+  left: calc(var(--margen-marco) + var(--ancho-menu-angosto) + var(--espacio-2));
+  z-index: 50;
+  padding: var(--espacio-1) var(--espacio-2);
+  color: #fff;
+  background: var(--gris-700);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-sm);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transicion);
+}
+
+.opcion[data-etiqueta]:hover::after,
+.opcion[data-etiqueta]:focus-visible::after {
+  opacity: 1;
+}
+
+// Usuario al pie
+.lateral__usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-3);
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--borde);
+}
+
+:host(.angosto) .lateral__usuario {
+  flex-direction: column;
+}
+
+.lateral__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: #2e1065;
+  background: #ede9fe;
+  border-radius: 50%;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+
+.lateral__datos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25rem;
+
+  strong {
+    color: var(--texto-fuerte);
+    font-weight: var(--peso-medio);
+  }
+
+  span {
+    overflow: hidden;
+    color: var(--texto-suave);
+    font-size: var(--texto-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.lateral__salir {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--texto-suave);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radio-md);
+
+  &:hover:not(:disabled) {
+    color: var(--texto);
+    background: var(--resalte);
+  }
+
+}

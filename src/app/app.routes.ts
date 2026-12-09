@@ -1,3 +1,78 @@
-import { Routes } from '@angular/router';
+import { Route, Routes } from '@angular/router';
+import { autenticadoGuard, invitadoGuard, rolGuard } from './core/auth/auth.guards';
+import { Layout } from './core/layout/layout';
 
-export const routes: Routes = [];
+/**
+ * Ruta provisional para una pantalla que todavía no existe.
+ * Al desarrollar la tarea, reemplazar pendiente(...) por la ruta con el componente real.
+ */
+function pendiente(path: string, titulo: string, tarea: string, responsable: string): Route {
+  return {
+    path,
+    title: titulo,
+    data: { titulo, tarea, responsable },
+    loadComponent: () =>
+      import('./features/pendiente/pagina-pendiente').then((m) => m.PaginaPendiente),
+  };
+}
+
+export const routes: Routes = [
+  {
+    path: 'login',
+    title: 'Iniciar sesión',
+    canActivate: [invitadoGuard],
+    loadComponent: () => import('./features/login/login').then((m) => m.Login),
+  },
+  {
+    path: '',
+    component: Layout,
+    canActivate: [autenticadoGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      {
+        path: 'inicio',
+        title: 'Inicio',
+        loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
+      },
+      {
+        path: 'secretaria',
+        canActivate: [rolGuard('SECRETARIA')],
+        children: [
+          {
+            path: 'estudiantes',
+            title: 'Estudiantes',
+            loadComponent: () => import('./features/estudiantes/estudiantes').then((m) => m.Estudiantes),
+          },
+          {
+            path: 'docentes',
+            title: 'Docentes',
+            loadComponent: () => import('./features/docentes/docentes').then((m) => m.Docentes),
+          },
+          pendiente('cursos', 'Cursos', 'T06', 'Villafuerte'),
+          pendiente('periodos', 'Periodos', 'T08', 'Prado'),
+          pendiente('secciones', 'Secciones y horarios', 'T08', 'Prado'),
+          pendiente('reportes', 'Reporte de matriculados', 'T27', 'Utrilla'),
+        ],
+      },
+      {
+        path: 'docente',
+        canActivate: [rolGuard('DOCENTE')],
+        children: [pendiente('secciones', 'Registro de notas', 'T21', 'Prado')],
+      },
+      {
+        path: 'estudiante',
+        canActivate: [rolGuard('ESTUDIANTE')],
+        children: [
+          pendiente('matricula', 'Matrícula', 'T15', 'Utrilla'),
+          pendiente('horario', 'Mi horario', 'T19', 'Utrilla'),
+          pendiente('notas', 'Mis notas', 'T24', 'Utrilla'),
+        ],
+      },
+    ],
+  },
+  {
+    path: '**',
+    title: 'Página no encontrada',
+    loadComponent: () => import('./features/no-encontrada/no-encontrada').then((m) => m.NoEncontrada),
+  },
+];

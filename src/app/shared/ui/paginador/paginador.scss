@@ -1,0 +1,23 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding-top: var(--espacio-3);
+}
+
+.paginador__resumen {
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.paginador__controles {
+  display: flex;
+  gap: var(--espacio-2);
+}
+
+.paginador__actual {
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+}

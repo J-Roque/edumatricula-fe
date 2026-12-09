@@ -1,0 +1,17 @@
+<header class="superior">
+  <button
+    class="boton boton--contorno boton--icono"
+    type="button"
+    title="Menú"
+    aria-label="Abrir o cambiar el modo del menú"
+    (click)="alternarMenu()"
+  >
+    <app-icono nombre="menu" [tamano]="18" />
+  </button>
+
+  <div class="superior__acciones">
+    <button class="boton boton--contorno boton--icono" type="button" title="Notificaciones" aria-label="Notificaciones">
+      <app-icono nombre="campana" [tamano]="18" />
+    </button>
+  </div>
+</header>

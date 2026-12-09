@@ -1,0 +1,66 @@
+<dialog #dialogo class="formulario" aria-labelledby="formulario-docente-titulo" (cancel)="cancelar($event)">
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <header class="formulario__encabezado">
+      <h2 id="formulario-docente-titulo">{{ editando() ? 'Editar docente' : 'Nuevo docente' }}</h2>
+      <button class="boton boton--texto boton--sm boton--icono" type="button" aria-label="Cerrar" (click)="cancelar()">
+        <app-icono nombre="cerrar" [tamano]="18" />
+      </button>
+    </header>
+
+    <div class="formulario__cuerpo">
+      <app-campo etiqueta="Nombres" para="doc-nombres" [obligatorio]="true" [error]="errorDe('nombres')">
+        <input id="doc-nombres" class="control" formControlName="nombres" autocomplete="off" />
+      </app-campo>
+
+      <app-campo etiqueta="Apellidos" para="doc-apellidos" [obligatorio]="true" [error]="errorDe('apellidos')">
+        <input id="doc-apellidos" class="control" formControlName="apellidos" autocomplete="off" />
+      </app-campo>
+
+      <app-campo etiqueta="Especialidad" para="doc-especialidad" [obligatorio]="true" [error]="errorDe('especialidad')">
+        <input id="doc-especialidad" class="control" formControlName="especialidad" list="doc-especialidades" autocomplete="off" />
+        <datalist id="doc-especialidades">
+          @for (especialidad of especialidades(); track especialidad) {
+            <option [value]="especialidad"></option>
+          }
+        </datalist>
+      </app-campo>
+
+      <app-campo etiqueta="Teléfono" para="doc-telefono" [obligatorio]="true" [error]="errorDe('telefono')">
+        <input id="doc-telefono" class="control" formControlName="telefono" inputmode="tel" maxlength="9" autocomplete="off" />
+      </app-campo>
+
+      <app-campo
+        etiqueta="Correo institucional"
+        para="doc-correo"
+        ayuda="Con este correo inicia sesión"
+        [obligatorio]="true"
+        [error]="errorDe('correo')"
+      >
+        <input id="doc-correo" class="control" type="email" formControlName="correo" autocomplete="off" />
+      </app-campo>
+
+      <app-campo etiqueta="Correo personal" para="doc-correo-per" [obligatorio]="true" [error]="errorDe('correo_per')">
+        <input id="doc-correo-per" class="control" type="email" formControlName="correo_per" autocomplete="off" />
+      </app-campo>
+
+      @if (!editando()) {
+        <app-campo
+          class="formulario__ancho"
+          etiqueta="Contraseña inicial"
+          para="doc-password"
+          ayuda="Si la dejas vacía será Docente2026!"
+          [error]="errorDe('passwordInicial')"
+        >
+          <input id="doc-password" class="control" type="password" formControlName="passwordInicial" autocomplete="new-password" />
+        </app-campo>
+      }
+    </div>
+
+    <footer class="formulario__acciones">
+      <button class="boton boton--secundario" type="button" (click)="cancelar()">Cancelar</button>
+      <button class="boton boton--primario" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Registrar' }}
+      </button>
+    </footer>
+  </form>
+</dialog>

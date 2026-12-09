@@ -1,1 +1,7 @@
-/* You can add global styles to this file, and also import other style files */
+// Estilos globales de EduMatrícula. Cada parcial está documentado en su archivo dentro de styles/.
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/botones';
+@use 'styles/formularios';
+@use 'styles/tablas';
+@use 'styles/utilidades';

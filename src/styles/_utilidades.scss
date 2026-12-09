@@ -1,0 +1,89 @@
+// Estructura común de las páginas y utilidades pequeñas.
+
+// Encabezado de cada pantalla: ícono, título, descripción y acciones a la derecha (como el page-header de InvCrm).
+// <header class="encabezado">
+//   <span class="encabezado__icono"><app-icono nombre="usuarios" /></span>
+//   <div class="encabezado__textos"><h1>Estudiantes</h1><p>Registro y búsqueda</p></div>
+//   <div class="encabezado__acciones">...botones...</div>
+// </header>
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-6);
+}
+
+.encabezado__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.encabezado__icono {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--primario);
+  background: var(--resalte);
+  border-radius: var(--radio-lg);
+}
+
+.encabezado__textos {
+  min-width: 0;
+
+  p {
+    margin-top: var(--espacio-1);
+    color: var(--texto-suave);
+  }
+}
+
+.encabezado__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+// Rejillas que se adaptan al ancho de la pantalla.
+.rejilla {
+  display: grid;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-4);
+
+  &--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    @media (max-width: 1279px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--espacio-3);
+    }
+  }
+
+  &--principal {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+
+    @media (max-width: 1279px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+// Pie de <app-tarjeta> (contenido proyectado con el atributo tarjeta-pie).
+[tarjeta-pie] {
+  padding-top: var(--espacio-4);
+}
+
+// Texto solo para lectores de pantalla.
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

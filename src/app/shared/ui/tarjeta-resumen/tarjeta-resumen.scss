@@ -1,0 +1,138 @@
+// Indicador con color propio, texto blanco e ícono en pastilla (como el inicio de InvCrm).
+:host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: var(--espacio-5);
+  overflow: hidden;
+  color: #fff;
+  border-radius: var(--radio-xl);
+  box-shadow: 0 6px 18px -8px rgb(15 23 42 / 0.35);
+  transition:
+    transform var(--transicion),
+    box-shadow var(--transicion);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -10px rgb(15 23 42 / 0.45);
+  }
+
+  // Círculos decorativos en la esquina: dan identidad sin tapar el texto.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    background: rgb(255 255 255 / 0.1);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  &::before {
+    right: -2.5rem;
+    bottom: -3.5rem;
+    width: 8rem;
+    height: 8rem;
+  }
+
+  &::after {
+    right: 2.5rem;
+    bottom: -2.75rem;
+    width: 4.5rem;
+    height: 4.5rem;
+    background: rgb(255 255 255 / 0.07);
+  }
+}
+
+:host(.color-verde) {
+  background: linear-gradient(135deg, #10b981, #047857);
+}
+
+:host(.color-azul) {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+:host(.color-violeta) {
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+}
+
+:host(.color-naranja) {
+  background: linear-gradient(135deg, #f97316, #e11d48);
+}
+
+.resumen__icono {
+  position: absolute;
+  top: var(--espacio-5);
+  right: var(--espacio-5);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: rgb(255 255 255 / 0.2);
+  border-radius: var(--radio-lg);
+}
+
+.resumen__etiqueta,
+.resumen__valor,
+.resumen__detalle {
+  position: relative;
+  z-index: 1;
+}
+
+.resumen__etiqueta,
+.resumen__valor {
+  padding-right: 3rem;
+}
+
+.resumen__etiqueta {
+  font-size: 0.8rem;
+  font-weight: var(--peso-medio);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.resumen__valor {
+  font-size: 1.6rem;
+  font-weight: var(--peso-negrita);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen__detalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-1) var(--espacio-2);
+  font-size: 0.8rem;
+  opacity: 0.95;
+}
+
+.resumen__pastilla {
+  padding: 0.05rem var(--espacio-2);
+  background: rgb(255 255 255 / 0.2);
+  border-radius: var(--radio-total);
+  font-weight: var(--peso-medio);
+}
+
+// En celular no hay espacio para el ícono.
+@media (max-width: 639px) {
+  :host {
+    padding: var(--espacio-4);
+  }
+
+  .resumen__icono {
+    display: none;
+  }
+
+  .resumen__etiqueta,
+  .resumen__valor {
+    padding-right: 0;
+  }
+
+  .resumen__valor {
+    font-size: var(--texto-xl);
+  }
+}

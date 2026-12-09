@@ -1,0 +1,45 @@
+<aside class="lateral">
+  <a class="lateral__marca" routerLink="/inicio" aria-label="EduMatrícula, ir al inicio">
+    <span class="lateral__logo">
+      <app-icono nombre="birrete" [tamano]="22" />
+    </span>
+    @if (!angosto()) {
+      <span class="lateral__nombre">
+        <strong>EduMatrícula</strong>
+        <span>IES Computron</span>
+      </span>
+    }
+  </a>
+
+  <nav class="lateral__menu" aria-label="Menú principal">
+    @for (opcion of navegacion.opciones(); track opcion.ruta) {
+      <a
+        class="opcion"
+        [routerLink]="opcion.ruta"
+        routerLinkActive="opcion--activa"
+        ariaCurrentWhenActive="page"
+        [attr.data-etiqueta]="angosto() ? opcion.etiqueta : null"
+        [attr.aria-label]="angosto() ? opcion.etiqueta : null"
+        (click)="navegacion.cerrarMenu()"
+      >
+        <app-icono [nombre]="opcion.icono" [tamano]="18" />
+        @if (!angosto()) {
+          <span class="opcion__texto">{{ opcion.etiqueta }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="lateral__usuario">
+    <span class="lateral__avatar" aria-hidden="true">{{ iniciales() }}</span>
+    @if (!angosto()) {
+      <span class="lateral__datos">
+        <strong>{{ rolActual() }}</strong>
+        <span [title]="correo()">{{ correo() }}</span>
+      </span>
+    }
+    <button class="lateral__salir" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="salir()">
+      <app-icono nombre="salir" [tamano]="18" />
+    </button>
+  </div>
+</aside>

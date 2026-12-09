@@ -1,0 +1,46 @@
+<main class="login">
+  <section class="login__tarjeta">
+    <div class="login__marca">
+      <span class="login__logo">
+        <app-icono nombre="birrete" [tamano]="26" />
+      </span>
+      <h1>EduMatrícula</h1>
+      <p>IES Computron · Ingresa con tu correo institucional</p>
+    </div>
+
+    @if (error()) {
+      <p class="login__error" role="alert">
+        <app-icono nombre="alerta" [tamano]="18" />
+        {{ error() }}
+      </p>
+    }
+
+    <form class="login__formulario" [formGroup]="formulario" (ngSubmit)="ingresar()" novalidate>
+      <app-campo etiqueta="Correo" para="correo" [error]="errorDe('correo')">
+        <input
+          id="correo"
+          class="control"
+          type="email"
+          formControlName="correo"
+          autocomplete="username"
+          placeholder="nombre@edumatricula.local"
+        />
+      </app-campo>
+
+      <app-campo etiqueta="Contraseña" para="contrasena" [error]="errorDe('contrasena')">
+        <input
+          id="contrasena"
+          class="control"
+          type="password"
+          formControlName="contrasena"
+          autocomplete="current-password"
+          placeholder="••••••••"
+        />
+      </app-campo>
+
+      <button class="boton boton--primario login__boton" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+    </form>
+  </section>
+</main>

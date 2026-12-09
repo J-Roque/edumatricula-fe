@@ -1,0 +1,54 @@
+// Diálogo de confirmación con la forma del p-confirmdialog del tema Aura.
+.dialogo {
+  width: min(28rem, calc(100vw - var(--espacio-8)));
+  padding: 0;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-dialogo);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  &[open] {
+    animation: aparecer 150ms ease-out;
+  }
+}
+
+.dialogo__titulo {
+  padding: var(--espacio-5) var(--espacio-5) 0;
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-fuerte);
+}
+
+.dialogo__cuerpo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+}
+
+.dialogo__icono {
+  flex-shrink: 0;
+  color: var(--primario);
+}
+
+.dialogo__icono--peligro {
+  color: var(--peligro-solido);
+}
+
+.dialogo__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+  padding: 0 var(--espacio-5) var(--espacio-5);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}

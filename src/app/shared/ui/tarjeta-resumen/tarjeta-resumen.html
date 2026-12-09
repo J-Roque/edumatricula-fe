@@ -1,0 +1,15 @@
+<span class="resumen__icono">
+  <app-icono [nombre]="icono()" [tamano]="20" />
+</span>
+<span class="resumen__etiqueta">{{ etiqueta() }}</span>
+<strong class="resumen__valor">{{ valor() }}</strong>
+@if (resaltado() || detalle()) {
+  <div class="resumen__detalle">
+    @if (resaltado()) {
+      <span class="resumen__pastilla">{{ resaltado() }}</span>
+    }
+    @if (detalle()) {
+      <span>{{ detalle() }}</span>
+    }
+  </div>
+}

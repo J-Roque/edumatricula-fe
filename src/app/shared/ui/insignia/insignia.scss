@@ -1,0 +1,36 @@
+// Etiqueta de estado (como p-tag del tema Aura).
+:host {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-negrita);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+:host(.tono-exito) {
+  color: var(--exito);
+  background: var(--exito-fondo);
+}
+
+:host(.tono-aviso) {
+  color: var(--aviso);
+  background: var(--aviso-fondo);
+}
+
+:host(.tono-peligro) {
+  color: var(--peligro);
+  background: var(--peligro-fondo);
+}
+
+:host(.tono-info) {
+  color: var(--info);
+  background: var(--info-fondo);
+}
+
+:host(.tono-neutro) {
+  color: var(--gris-600);
+  background: var(--gris-100);
+}

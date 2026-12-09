@@ -1,0 +1,130 @@
+<header class="encabezado">
+  <div class="encabezado__textos">
+    <h1>Panel de inicio</h1>
+    <p>
+      Matrícula, ocupación de secciones y movimientos recientes
+      <app-insignia tono="info">Datos de ejemplo</app-insignia>
+    </p>
+  </div>
+
+  <div class="encabezado__acciones">
+    <div class="segmentado" role="group" aria-label="Periodo">
+      @for (opcion of periodos; track opcion) {
+        <button type="button" [attr.aria-pressed]="periodo() === opcion" (click)="periodo.set(opcion)">
+          {{ opcion }}
+        </button>
+      }
+    </div>
+    <button class="boton boton--contorno" type="button" (click)="exportar()">
+      <app-icono nombre="descargar" [tamano]="18" />
+      Exportar
+    </button>
+  </div>
+</header>
+
+<div class="rejilla rejilla--4">
+  <app-tarjeta-resumen etiqueta="Matriculados" valor="1 248" icono="usuarios" color="verde" resaltado="+8,4 %" detalle="vs periodo anterior" />
+  <app-tarjeta-resumen etiqueta="Secciones abiertas" valor="42" icono="capas" color="azul" detalle="Periodo 2026-I" />
+  <app-tarjeta-resumen etiqueta="Vacantes disponibles" valor="316" icono="matricula" color="violeta" resaltado="20 %" detalle="del total" />
+  <app-tarjeta-resumen etiqueta="Ocupación promedio" valor="79 %" icono="grafico" color="naranja" detalle="4 programas" />
+</div>
+
+<div class="rejilla rejilla--principal">
+  <app-tarjeta titulo="Últimas matrículas" subtitulo="Movimientos del periodo">
+    @if (pendientes() > 0) {
+      <app-insignia tarjeta-acciones tono="aviso">{{ pendientes() }} pendientes</app-insignia>
+    }
+
+    <div class="tabla-contenedor">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Estudiante</th>
+            <th scope="col">Curso</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Estado</th>
+            <th scope="col"><span class="solo-lector">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (matricula of filasVisibles(); track matricula.codigo) {
+            <tr>
+              <td>
+                <div class="persona">
+                  <span class="persona__avatar" aria-hidden="true">{{ matricula.estudiante.charAt(0) }}</span>
+                  <span>
+                    {{ matricula.estudiante }}
+                    <small class="persona__codigo">{{ matricula.codigo }}</small>
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="fuerte">{{ matricula.curso }}</span>
+                <small class="persona__codigo">Sección {{ matricula.seccion }}</small>
+              </td>
+              <td>{{ matricula.fecha }}</td>
+              <td>
+                <app-insignia [tono]="tonoPorEstado[matricula.estado]">
+                  {{ etiquetaPorEstado[matricula.estado] }}
+                </app-insignia>
+              </td>
+              <td class="numero">
+                @if (matricula.estado === 'MATRICULADA') {
+                  <button
+                    class="boton boton--texto boton--sm boton--icono boton--quitar"
+                    type="button"
+                    title="Retirar"
+                    [attr.aria-label]="'Retirar a ' + matricula.estudiante"
+                    (click)="porRetirar.set(matricula)"
+                  >
+                    <app-icono nombre="cerrar" [tamano]="16" />
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="tabla-vacia" colspan="5">No hay matrículas registradas.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginador [total]="matriculas().length" [tamano]="filasPorPagina" [(pagina)]="pagina" />
+  </app-tarjeta>
+
+  <app-tarjeta titulo="Ocupación por programa" subtitulo="Matriculados sobre vacantes">
+    <ul class="ocupacion">
+      @for (fila of ocupacion; track fila.programa) {
+        <li>
+          <div class="ocupacion__fila">
+            <span>{{ fila.programa }}</span>
+            <strong>{{ fila.matriculados }} / {{ fila.vacantes }}</strong>
+          </div>
+          <div
+            class="ocupacion__barra"
+            role="progressbar"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="fila.vacantes"
+            [attr.aria-valuenow]="fila.matriculados"
+            [attr.aria-label]="fila.programa"
+          >
+            <span [style.width.%]="(fila.matriculados / fila.vacantes) * 100"></span>
+          </div>
+          <span class="ocupacion__nota">{{ fila.vacantes - fila.matriculados }} vacantes libres</span>
+        </li>
+      }
+    </ul>
+  </app-tarjeta>
+</div>
+
+<app-dialogo-confirmacion
+  [abierto]="porRetirar() !== null"
+  titulo="Retirar del curso"
+  [mensaje]="mensajeRetiro()"
+  textoConfirmar="Retirar"
+  [peligroso]="true"
+  (confirmado)="confirmarRetiro()"
+  (cancelado)="porRetirar.set(null)"
+/>

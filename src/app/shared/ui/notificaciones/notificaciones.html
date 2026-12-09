@@ -1,0 +1,16 @@
+<section class="avisos" aria-live="polite" aria-label="Notificaciones">
+  @for (aviso of servicio.notificaciones(); track aviso.id) {
+    <div class="aviso" [class]="'aviso--' + aviso.tipo" [attr.role]="aviso.tipo === 'error' ? 'alert' : 'status'">
+      <app-icono class="aviso__icono" [nombre]="iconoPorTipo[aviso.tipo]" />
+      <p class="aviso__mensaje">{{ aviso.mensaje }}</p>
+      <button
+        class="aviso__cerrar"
+        type="button"
+        aria-label="Cerrar aviso"
+        (click)="servicio.cerrar(aviso.id)"
+      >
+        <app-icono nombre="cerrar" [tamano]="16" />
+      </button>
+    </div>
+  }
+</section>

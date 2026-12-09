@@ -1,0 +1,127 @@
+// Botones (línea Aura, como en InvCrm). Uso: <button class="boton boton--primario">Guardar</button>
+// Variantes: --primario, --secundario (gris), --contorno (borde gris), --texto, --peligro.
+// Tamaño pequeño: --sm. Solo ícono: --icono.
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  height: 2.5rem;
+  padding: 0 var(--espacio-4);
+  border: 1px solid transparent;
+  border-radius: var(--radio-sm);
+  font-size: var(--texto-base);
+  font-weight: var(--peso-medio);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background var(--transicion),
+    border-color var(--transicion),
+    color var(--transicion);
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  &--primario {
+    color: var(--primario-contraste);
+    background: var(--primario);
+    border-color: var(--primario);
+
+    &:hover:not(:disabled) {
+      background: var(--primario-hover);
+      border-color: var(--primario-hover);
+    }
+  }
+
+  &--secundario {
+    color: var(--gris-600);
+    background: var(--gris-100);
+    border-color: var(--gris-100);
+
+    &:hover:not(:disabled) {
+      background: var(--gris-200);
+      border-color: var(--gris-200);
+    }
+  }
+
+  &--contorno {
+    color: var(--gris-600);
+    background: var(--superficie);
+    border-color: var(--gris-200);
+
+    &:hover:not(:disabled) {
+      background: var(--gris-50);
+    }
+  }
+
+  &--texto {
+    color: var(--primario-600);
+    background: transparent;
+
+    &:hover:not(:disabled) {
+      background: var(--primario-50);
+    }
+  }
+
+  &--peligro {
+    color: #fff;
+    background: var(--peligro-solido);
+    border-color: var(--peligro-solido);
+
+    &:hover:not(:disabled) {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+  }
+
+  &--sm {
+    height: 2rem;
+    padding: 0 var(--espacio-3);
+    font-size: var(--texto-sm);
+  }
+
+  &--icono {
+    width: 2.5rem;
+    padding: 0;
+
+    &.boton--sm {
+      width: 2rem;
+    }
+  }
+}
+
+// Grupo de opciones excluyentes (por ejemplo Semestre / Año).
+// Uso: <div class="segmentado"><button aria-pressed="true">Semestre</button>...</div>
+.segmentado {
+  display: inline-flex;
+  padding: var(--espacio-1);
+  background: var(--gris-100);
+  border-radius: var(--radio-sm);
+
+  button {
+    height: 2rem;
+    padding: 0 var(--espacio-3);
+    color: var(--texto-suave);
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    font-size: var(--texto-sm);
+    font-weight: var(--peso-medio);
+    transition:
+      background var(--transicion),
+      color var(--transicion);
+
+    &:hover {
+      color: var(--texto);
+    }
+
+    &[aria-pressed='true'] {
+      color: var(--texto-fuerte);
+      background: var(--superficie);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.08);
+    }
+  }
+}

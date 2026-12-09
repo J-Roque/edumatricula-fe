@@ -1,0 +1,45 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-4);
+}
+
+.filtros__buscador {
+  flex: 1 1 18rem;
+  max-width: 26rem;
+}
+
+.persona {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.persona__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--primario-700);
+  background: var(--primario-100);
+  border-radius: 50%;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+
+.persona__detalle {
+  display: block;
+  color: var(--texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-normal);
+}
+
+.acciones {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+}

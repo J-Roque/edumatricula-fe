@@ -1,0 +1,14 @@
+<label class="campo__etiqueta" [attr.for]="para()">
+  {{ etiqueta() }}
+  @if (obligatorio()) {
+    <span class="campo__obligatorio" aria-hidden="true">*</span>
+  }
+</label>
+
+<ng-content />
+
+@if (error()) {
+  <p class="campo__error" role="alert">{{ error() }}</p>
+} @else if (ayuda()) {
+  <p class="campo__ayuda">{{ ayuda() }}</p>
+}

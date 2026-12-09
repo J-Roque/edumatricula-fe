@@ -1,0 +1,78 @@
+// Avisos con la forma de p-toast del tema Aura: fondo suave del color del tipo de aviso.
+.avisos {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  width: min(25rem, calc(100vw - 2.5rem));
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
+  box-shadow: 0 4px 8px 0 rgb(0 0 0 / 0.04);
+  backdrop-filter: blur(1.5px);
+  animation: entrar 200ms ease-out;
+}
+
+.aviso--exito {
+  --color-texto: #16a34a;
+  --color-fondo: rgb(240 253 244 / 0.95);
+  --color-borde: #bbf7d0;
+}
+
+.aviso--error {
+  --color-texto: #dc2626;
+  --color-fondo: rgb(254 242 242 / 0.95);
+  --color-borde: #fecaca;
+}
+
+.aviso--info {
+  --color-texto: #2563eb;
+  --color-fondo: rgb(239 246 255 / 0.95);
+  --color-borde: #bfdbfe;
+}
+
+.aviso__icono {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.aviso__mensaje {
+  flex: 1;
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+
+.aviso__cerrar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+
+  &:hover {
+    background: rgb(0 0 0 / 0.05);
+  }
+}
+
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
