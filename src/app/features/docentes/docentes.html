@@ -1,0 +1,141 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono"><app-icono nombre="usuario" /></span>
+    <div class="encabezado__textos">
+      <h1>Docentes</h1>
+      <p>{{ docentes().length }} registrados · {{ activos() }} activos</p>
+    </div>
+  </div>
+  <div class="encabezado__acciones">
+    <button class="boton boton--primario" type="button" (click)="nuevo()">
+      <app-icono nombre="mas" [tamano]="18" />
+      Nuevo docente
+    </button>
+  </div>
+</header>
+
+<app-tarjeta>
+  <div class="filtros">
+    <label class="buscador filtros__buscador">
+      <span class="solo-lector">Buscar docente</span>
+      <app-icono nombre="buscar" [tamano]="18" />
+      <input
+        class="control"
+        type="search"
+        placeholder="Buscar por nombre, especialidad o correo"
+        [value]="busqueda()"
+        (input)="buscar($any($event.target).value)"
+      />
+    </label>
+    <div class="segmentado" role="group" aria-label="Estado">
+      @for (opcion of opcionesEstado; track opcion.valor) {
+        <button type="button" [attr.aria-pressed]="estado() === opcion.valor" (click)="filtrarPorEstado(opcion.valor)">
+          {{ opcion.etiqueta }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Docente</th>
+          <th scope="col">Especialidad</th>
+          <th scope="col">Contacto</th>
+          <th scope="col">Estado</th>
+          <th scope="col"><span class="solo-lector">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (docente of filasVisibles(); track docente.id) {
+          <tr>
+            <td>
+              <div class="persona">
+                <span class="persona__avatar" aria-hidden="true">{{ docente.nombres.charAt(0) }}</span>
+                <span>
+                  {{ docente.nombres }} {{ docente.apellidos }}
+                  <small class="persona__detalle">{{ docente.correo }}</small>
+                </span>
+              </div>
+            </td>
+            <td>{{ docente.especialidad }}</td>
+            <td>
+              {{ docente.telefono }}
+              <small class="persona__detalle">{{ docente.correo_per }}</small>
+            </td>
+            <td>
+              <app-insignia [tono]="docente.activo ? 'exito' : 'neutro'">
+                {{ docente.activo ? 'Activo' : 'Inactivo' }}
+              </app-insignia>
+            </td>
+            <td class="numero">
+              <div class="acciones">
+                <button
+                  class="boton boton--texto boton--sm boton--icono"
+                  type="button"
+                  title="Editar"
+                  [attr.aria-label]="'Editar a ' + docente.nombres + ' ' + docente.apellidos"
+                  (click)="editar(docente)"
+                >
+                  <app-icono nombre="editar" [tamano]="16" />
+                </button>
+                @if (docente.activo) {
+                  <button
+                    class="boton boton--texto boton--sm"
+                    type="button"
+                    [attr.aria-label]="'Desactivar a ' + docente.nombres + ' ' + docente.apellidos"
+                    (click)="porDesactivar.set(docente)"
+                  >
+                    Desactivar
+                  </button>
+                } @else {
+                  <button
+                    class="boton boton--texto boton--sm"
+                    type="button"
+                    [attr.aria-label]="'Activar a ' + docente.nombres + ' ' + docente.apellidos"
+                    (click)="activar(docente)"
+                  >
+                    Activar
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td class="tabla-vacia" colspan="5">
+              @if (cargando()) {
+                Cargando docentes…
+              } @else if (docentes().length === 0) {
+                Todavía no hay docentes registrados.
+              } @else {
+                Ningún docente coincide con la búsqueda.
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [total]="filtrados().length" [tamano]="filasPorPagina" [(pagina)]="pagina" />
+</app-tarjeta>
+
+<app-formulario-docente
+  [abierto]="formularioAbierto()"
+  [docente]="enEdicion()"
+  [especialidades]="especialidades()"
+  (guardado)="guardado($event)"
+  (cancelado)="formularioAbierto.set(false)"
+/>
+
+<app-dialogo-confirmacion
+  [abierto]="porDesactivar() !== null"
+  titulo="Desactivar docente"
+  [mensaje]="mensajeDesactivar()"
+  textoConfirmar="Desactivar"
+  [peligroso]="true"
+  (confirmado)="confirmarDesactivar()"
+  (cancelado)="porDesactivar.set(null)"
+/>
