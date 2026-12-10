@@ -23,4 +23,9 @@ export class MatriculaService {
   matricular(seccionIds: number[]): Observable<MatriculaRegistrada[]> {
     return this.http.post<MatriculaRegistrada[]>(`${this.url}/matriculas`, { seccionIds });
   }
+
+  /** Retira al estudiante de una sección. Fuera del plazo de retiro la API responde 422. */
+  retirar(matriculaId: number): Observable<MatriculaRegistrada> {
+    return this.http.patch<MatriculaRegistrada>(`${this.url}/matriculas/${matriculaId}/retiro`, {});
+  }
 }

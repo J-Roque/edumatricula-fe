@@ -60,7 +60,9 @@ describe('FormularioDocente', () => {
   }
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     fixture = TestBed.createComponent(FormularioDocente);
     http = TestBed.inject(HttpTestingController);
     html = fixture.nativeElement;
@@ -128,7 +130,13 @@ describe('FormularioDocente', () => {
 
     http
       .expectOne(url)
-      .flush({ detail: 'Los datos enviados no son válidos.', errores: { correo_per: 'must be a well-formed email address' } }, { status: 400, statusText: 'Bad Request' });
+      .flush(
+        {
+          detail: 'Los datos enviados no son válidos.',
+          errores: { correo_per: 'must be a well-formed email address' },
+        },
+        { status: 400, statusText: 'Bad Request' },
+      );
     await fixture.whenStable();
 
     expect(html.textContent).toContain('must be a well-formed email address');
@@ -141,11 +149,16 @@ describe('FormularioDocente', () => {
 
     http
       .expectOne(url)
-      .flush({ detail: 'El correo ana@edumatricula.local ya está registrado' }, { status: 409, statusText: 'Conflict' });
+      .flush(
+        { detail: 'El correo ana@edumatricula.local ya está registrado' },
+        { status: 409, statusText: 'Conflict' },
+      );
     await fixture.whenStable();
 
     const campoCorreo = html.querySelector('#doc-correo')!.closest('app-campo')!;
-    expect(campoCorreo.textContent).toContain('El correo ana@edumatricula.local ya está registrado');
+    expect(campoCorreo.textContent).toContain(
+      'El correo ana@edumatricula.local ya está registrado',
+    );
   });
   it('se cierra con la X, con Cancelar o con Escape', async () => {
     const cancelado = vi.fn();
@@ -154,7 +167,9 @@ describe('FormularioDocente', () => {
     const dialogo = html.querySelector<HTMLDialogElement>('dialog')!;
 
     html.querySelector<HTMLButtonElement>('[aria-label="Cerrar"]')!.click();
-    [...html.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === 'Cancelar')!.click();
+    [...html.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.trim() === 'Cancelar')!
+      .click();
     const escape = new Event('cancel', { cancelable: true });
     dialogo.dispatchEvent(escape);
 

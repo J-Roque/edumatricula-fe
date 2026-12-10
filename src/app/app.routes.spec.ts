@@ -72,17 +72,21 @@ describe('Rutas de la aplicación', () => {
     expect(await ir('/docente/secciones')).toBe('/inicio');
   });
 
-  it('secretaría abre sus pantallas y las que faltan muestran quién las desarrolla', async () => {
+  it('secretaría abre todas sus pantallas, cada una con su título', async () => {
     await abrirApp('SECRETARIA');
 
-    expect(await ir('/secretaria/estudiantes')).toBe('/secretaria/estudiantes');
-    expect(titulo()).toBe('Estudiantes · EduMatrícula');
-    expect(await ir('/secretaria/docentes')).toBe('/secretaria/docentes');
-    expect(titulo()).toBe('Docentes · EduMatrícula');
-
-    await ir('/secretaria/cursos');
-    expect(texto()).toContain('Pantalla en construcción');
-    expect(texto()).toContain('T06');
+    const pantallas: [string, string][] = [
+      ['/secretaria/estudiantes', 'Estudiantes'],
+      ['/secretaria/docentes', 'Docentes'],
+      ['/secretaria/cursos', 'Cursos'],
+      ['/secretaria/periodos', 'Periodos'],
+      ['/secretaria/secciones', 'Secciones y horarios'],
+      ['/secretaria/reportes', 'Reporte de matriculados'],
+    ];
+    for (const [url, nombre] of pantallas) {
+      expect(await ir(url)).toBe(url);
+      expect(titulo()).toBe(`${nombre} · EduMatrícula`);
+    }
     expect(await ir('/estudiante/matricula')).toBe('/inicio');
   });
 

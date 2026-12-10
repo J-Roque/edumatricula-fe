@@ -63,7 +63,9 @@ describe('FormularioEstudiante', () => {
   }
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     fixture = TestBed.createComponent(FormularioEstudiante);
     http = TestBed.inject(HttpTestingController);
     html = fixture.nativeElement;
@@ -131,7 +133,13 @@ describe('FormularioEstudiante', () => {
 
     http
       .expectOne(url)
-      .flush({ detail: 'Los datos enviados no son válidos.', errores: { dni: 'size must be between 0 and 8' } }, { status: 400, statusText: 'Bad Request' });
+      .flush(
+        {
+          detail: 'Los datos enviados no son válidos.',
+          errores: { dni: 'size must be between 0 and 8' },
+        },
+        { status: 400, statusText: 'Bad Request' },
+      );
     await fixture.whenStable();
 
     expect(html.textContent).toContain('size must be between 0 and 8');
@@ -144,11 +152,16 @@ describe('FormularioEstudiante', () => {
 
     http
       .expectOne(url)
-      .flush({ detail: 'Ya existe un estudiante registrado con el DNI 12345678' }, { status: 409, statusText: 'Conflict' });
+      .flush(
+        { detail: 'Ya existe un estudiante registrado con el DNI 12345678' },
+        { status: 409, statusText: 'Conflict' },
+      );
     await fixture.whenStable();
 
     const campoDni = html.querySelector('#est-dni')!.closest('app-campo')!;
-    expect(campoDni.textContent).toContain('Ya existe un estudiante registrado con el DNI 12345678');
+    expect(campoDni.textContent).toContain(
+      'Ya existe un estudiante registrado con el DNI 12345678',
+    );
   });
   it('se cierra con la X, con Cancelar o con Escape', async () => {
     const cancelado = vi.fn();
@@ -157,7 +170,9 @@ describe('FormularioEstudiante', () => {
     const dialogo = html.querySelector<HTMLDialogElement>('dialog')!;
 
     html.querySelector<HTMLButtonElement>('[aria-label="Cerrar"]')!.click();
-    [...html.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === 'Cancelar')!.click();
+    [...html.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.trim() === 'Cancelar')!
+      .click();
     const escape = new Event('cancel', { cancelable: true });
     dialogo.dispatchEvent(escape);
 
@@ -190,10 +205,15 @@ describe('FormularioEstudiante', () => {
 
     http
       .expectOne(url)
-      .flush({ detail: 'Ya existe un usuario con el correo ana@edumatricula.local' }, { status: 409, statusText: 'Conflict' });
+      .flush(
+        { detail: 'Ya existe un usuario con el correo ana@edumatricula.local' },
+        { status: 409, statusText: 'Conflict' },
+      );
     await fixture.whenStable();
 
     const campoCorreo = html.querySelector('#est-correo')!.closest('app-campo')!;
-    expect(campoCorreo.textContent).toContain('Ya existe un usuario con el correo ana@edumatricula.local');
+    expect(campoCorreo.textContent).toContain(
+      'Ya existe un usuario con el correo ana@edumatricula.local',
+    );
   });
 });

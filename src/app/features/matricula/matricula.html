@@ -152,6 +152,17 @@
                   @switch (bloqueo(seccion)) {
                     @case ('Matriculado') {
                       <app-insignia tono="exito">Matriculado</app-insignia>
+                      @if (puedeRetirarse() && seccion.matriculaId) {
+                        <button
+                          class="boton boton--texto retirar"
+                          type="button"
+                          [disabled]="enRetiro() || enviando()"
+                          [attr.aria-label]="'Retirarme de ' + seccion.cursoNombre"
+                          (click)="retirando.set(seccion)"
+                        >
+                          Retirarme
+                        </button>
+                      }
                     }
                     @case ('Sin cupos') {
                       <app-insignia tono="peligro">Sin cupos</app-insignia>
@@ -230,4 +241,14 @@
   textoConfirmar="Matricularme"
   (confirmado)="matricular()"
   (cancelado)="confirmando.set(false)"
+/>
+
+<app-dialogo-confirmacion
+  [abierto]="retirando() !== null"
+  titulo="Retirarme del curso"
+  [mensaje]="mensajeRetiro()"
+  textoConfirmar="Retirarme"
+  [peligroso]="true"
+  (confirmado)="retirar()"
+  (cancelado)="retirando.set(null)"
 />

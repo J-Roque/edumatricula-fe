@@ -54,6 +54,8 @@ Otros comandos:
 
 Para que la aplicación funcione completa, el backend debe estar corriendo. Ver las instrucciones en el repositorio [edumatricula-be](https://github.com/J-Roque/edumatricula-be).
 
+El `Dockerfile` construye la versión de producción y la sirve con nginx, que redirige `/api` al contenedor de la API. El sistema completo se levanta con el `docker-compose.yml` del backend (sección *Sistema completo con Docker* de su README).
+
 ## Estructura de carpetas
 
 ```

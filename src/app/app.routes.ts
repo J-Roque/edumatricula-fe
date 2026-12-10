@@ -41,23 +41,47 @@ export const routes: Routes = [
           {
             path: 'estudiantes',
             title: 'Estudiantes',
-            loadComponent: () => import('./features/estudiantes/estudiantes').then((m) => m.Estudiantes),
+            loadComponent: () =>
+              import('./features/estudiantes/estudiantes').then((m) => m.Estudiantes),
           },
           {
             path: 'docentes',
             title: 'Docentes',
             loadComponent: () => import('./features/docentes/docentes').then((m) => m.Docentes),
           },
-          pendiente('cursos', 'Cursos', 'T06', 'Villafuerte'),
-          pendiente('periodos', 'Periodos', 'T08', 'Prado'),
-          pendiente('secciones', 'Secciones y horarios', 'T08', 'Prado'),
-          pendiente('reportes', 'Reporte de matriculados', 'T27', 'Utrilla'),
+          {
+            path: 'cursos',
+            title: 'Cursos',
+            loadComponent: () => import('./features/cursos/cursos').then((m) => m.Cursos),
+          },
+          {
+            path: 'periodos',
+            title: 'Periodos',
+            loadComponent: () => import('./features/periodos/periodos').then((m) => m.Periodos),
+          },
+          {
+            path: 'secciones',
+            title: 'Secciones y horarios',
+            loadComponent: () => import('./features/secciones/secciones').then((m) => m.Secciones),
+          },
+          {
+            path: 'reportes',
+            title: 'Reporte de matriculados',
+            loadComponent: () => import('./features/reportes/reportes').then((m) => m.Reportes),
+          },
         ],
       },
       {
         path: 'docente',
         canActivate: [rolGuard('DOCENTE')],
-        children: [pendiente('secciones', 'Registro de notas', 'T21', 'Prado')],
+        children: [
+          {
+            path: 'secciones',
+            title: 'Registro de notas',
+            loadComponent: () =>
+              import('./features/registro-notas/registro-notas').then((m) => m.RegistroNotas),
+          },
+        ],
       },
       {
         path: 'estudiante',
@@ -68,8 +92,16 @@ export const routes: Routes = [
             title: 'Matrícula',
             loadComponent: () => import('./features/matricula/matricula').then((m) => m.Matricula),
           },
-          pendiente('horario', 'Mi horario', 'T19', 'Utrilla'),
-          pendiente('notas', 'Mis notas', 'T24', 'Utrilla'),
+          {
+            path: 'horario',
+            title: 'Mi horario',
+            loadComponent: () => import('./features/horario/horario').then((m) => m.Horario),
+          },
+          {
+            path: 'notas',
+            title: 'Mis notas',
+            loadComponent: () => import('./features/mis-notas/mis-notas').then((m) => m.MisNotas),
+          },
         ],
       },
     ],
@@ -77,6 +109,7 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'Página no encontrada',
-    loadComponent: () => import('./features/no-encontrada/no-encontrada').then((m) => m.NoEncontrada),
+    loadComponent: () =>
+      import('./features/no-encontrada/no-encontrada').then((m) => m.NoEncontrada),
   },
 ];

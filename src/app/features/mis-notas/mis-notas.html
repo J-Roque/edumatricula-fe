@@ -1,0 +1,132 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono"><app-icono nombre="notas" /></span>
+    <div class="encabezado__textos">
+      <h1>Mis notas</h1>
+      @if (notas()?.periodo) {
+        <p>Periodo {{ notas()!.periodo }} · {{ notas()!.nombreCompleto }}</p>
+      } @else {
+        <p>Notas y promedios de los cursos en los que estás matriculado.</p>
+      }
+    </div>
+  </div>
+</header>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <app-tarjeta><p class="vacio">Cargando tus notas…</p></app-tarjeta>
+  }
+
+  @case ('error') {
+    <app-tarjeta>
+      <div class="vacio">
+        <p>No se pudieron cargar tus notas. Revisa tu conexión e inténtalo otra vez.</p>
+        <button class="boton boton--contorno" type="button" (click)="cargar()">Reintentar</button>
+      </div>
+    </app-tarjeta>
+  }
+
+  @case ('lista') {
+    @if (cursos().length === 0) {
+      <app-tarjeta>
+        <div class="vacio">
+          <p>Todavía no tienes cursos matriculados en un periodo abierto.</p>
+          <a class="boton boton--secundario" routerLink="/estudiante/matricula">Ir a matrícula</a>
+        </div>
+      </app-tarjeta>
+    } @else {
+      <section class="rejilla rejilla--4" aria-label="Resumen de notas">
+        <app-tarjeta-resumen
+          etiqueta="Cursos"
+          [valor]="cursos().length"
+          icono="libro"
+          color="azul"
+          [detalle]="creditos() + ' créditos'"
+        />
+        <app-tarjeta-resumen
+          etiqueta="Aprobados"
+          [valor]="cuenta().aprobados"
+          icono="check"
+          color="verde"
+          detalle="promedio de 13 o más"
+        />
+        <app-tarjeta-resumen
+          etiqueta="Desaprobados"
+          [valor]="cuenta().desaprobados"
+          icono="alerta"
+          color="naranja"
+          detalle="promedio menor a 13"
+        />
+        <app-tarjeta-resumen
+          etiqueta="En curso"
+          [valor]="cuenta().enCurso"
+          icono="reloj"
+          color="violeta"
+          detalle="con notas pendientes"
+        />
+      </section>
+
+      @for (curso of cursos(); track curso.matriculaId) {
+        <app-tarjeta
+          class="curso"
+          [titulo]="curso.nombreCurso"
+          [subtitulo]="
+            curso.codigoCurso + ' · Sección ' + curso.seccion + ' · ' + curso.creditos + ' créditos'
+          "
+        >
+          <app-insignia tarjeta-acciones [tono]="condiciones[curso.condicion].tono">
+            {{ condiciones[curso.condicion].texto }}
+          </app-insignia>
+
+          @if (curso.evaluaciones.length === 0) {
+            <p class="vacio">El docente todavía no registra las evaluaciones de este curso.</p>
+          } @else {
+            <div class="tabla-contenedor">
+              <table class="tabla">
+                <thead>
+                  <tr>
+                    <th scope="col">Evaluación</th>
+                    <th scope="col" class="numero">Peso</th>
+                    <th scope="col" class="numero">Nota</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (evaluacion of curso.evaluaciones; track evaluacion.evaluacionId) {
+                    <tr>
+                      <td class="fuerte">{{ evaluacion.nombreEvaluacion }}</td>
+                      <td class="numero">{{ evaluacion.peso }} %</td>
+                      <td class="numero">
+                        @if (evaluacion.valor === null) {
+                          <span class="pendiente">Pendiente</span>
+                        } @else {
+                          {{ formatearNota(evaluacion.valor) }}
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <div tarjeta-pie class="promedio">
+            @if (curso.promedio === null) {
+              <p>
+                Promedio: <strong>—</strong> · {{ notasRegistradas(curso) }} de
+                {{ curso.evaluaciones.length }} notas registradas
+              </p>
+            } @else {
+              <p>
+                Promedio ponderado: {{ formatearNota(curso.promedioPonderado) }} · Promedio final:
+                <strong
+                  [class]="'promedio__valor promedio__valor--' + condiciones[curso.condicion].tono"
+                  >{{ curso.promedio }}</strong
+                >
+              </p>
+            }
+          </div>
+        </app-tarjeta>
+      }
+    }
+  }
+}

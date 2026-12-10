@@ -35,6 +35,8 @@ export interface OfertaSeccion {
   horarios: BloqueHorario[];
   /** true si el estudiante ya está matriculado en esta sección. */
   matriculado: boolean;
+  /** Id de la matrícula del estudiante en esta sección; null si no está matriculado. */
+  matriculaId: number | null;
 }
 
 /** Matrícula registrada (respuesta de POST /api/matriculas). */

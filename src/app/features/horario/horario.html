@@ -1,0 +1,213 @@
+<div class="pantalla">
+  <header class="encabezado">
+    <div class="encabezado__titulo">
+      <span class="encabezado__icono"><app-icono nombre="reloj" /></span>
+      <div class="encabezado__textos">
+        <h1>Mi horario</h1>
+        <p>
+          @if (horario()?.periodo) {
+            Periodo {{ horario()!.periodo }} · {{ horario()!.nombreCompleto }}
+          } @else {
+            Cursos en los que estás matriculado
+          }
+        </p>
+      </div>
+    </div>
+    <div class="encabezado__acciones">
+      <button
+        class="boton boton--primario"
+        type="button"
+        [disabled]="cursos().length === 0"
+        (click)="descargarConstancia()"
+      >
+        <app-icono nombre="descargar" [tamano]="18" />
+        Descargar constancia
+      </button>
+    </div>
+  </header>
+
+  @if (cargando()) {
+    <app-tarjeta><p class="vacio">Cargando tu horario…</p></app-tarjeta>
+  } @else if (cursos().length === 0) {
+    <app-tarjeta>
+      <div class="vacio">
+        <p>Todavía no tienes cursos matriculados en un periodo abierto.</p>
+        <a class="boton boton--secundario" routerLink="/estudiante/matricula">Ir a matrícula</a>
+      </div>
+    </app-tarjeta>
+  } @else {
+    <section class="resumen" aria-label="Resumen">
+      <app-tarjeta-resumen
+        etiqueta="Cursos"
+        [valor]="cursos().length"
+        icono="libro"
+        color="verde"
+      />
+      <app-tarjeta-resumen
+        etiqueta="Créditos"
+        [valor]="horario()!.totalCreditos"
+        icono="check"
+        color="azul"
+      />
+      <app-tarjeta-resumen
+        etiqueta="Horas por semana"
+        [valor]="horasSemanales()"
+        icono="reloj"
+        color="violeta"
+      />
+    </section>
+
+    <app-tarjeta>
+      <h2 class="subtitulo">Semana</h2>
+      <div class="grilla-contenedor">
+        <div
+          class="grilla"
+          role="table"
+          aria-label="Horario semanal"
+          [style.grid-template-columns]="'4rem repeat(' + dias().length + ', minmax(7rem, 1fr))'"
+          [style.grid-template-rows]="filasGrilla()"
+        >
+          <span class="grilla__esquina" aria-hidden="true"></span>
+          @for (dia of dias(); track dia.valor; let i = $index) {
+            <span class="grilla__dia" role="columnheader" [style.grid-column]="i + 2">{{
+              dia.etiqueta
+            }}</span>
+          }
+          @for (hora of horas(); track hora.texto) {
+            <span class="grilla__hora" [style.grid-row]="hora.fila + ' / span 2'">{{
+              hora.texto
+            }}</span>
+            <span
+              class="grilla__linea"
+              [style.grid-row]="hora.fila + ' / span 2'"
+              aria-hidden="true"
+            ></span>
+          }
+          @for (bloque of bloques(); track $index) {
+            <div
+              role="cell"
+              [class]="'grilla__bloque color-' + bloque.color"
+              [style.grid-column]="bloque.columna"
+              [style.grid-row]="bloque.filaInicio + ' / ' + bloque.filaFin"
+            >
+              <strong>{{ bloque.curso.codigoCurso }}</strong>
+              <span>{{ bloque.curso.nombreCurso }}</span>
+              <small
+                >{{ bloque.horas }}{{ bloque.curso.aula ? ' · ' + bloque.curso.aula : '' }}</small
+              >
+            </div>
+          }
+        </div>
+      </div>
+    </app-tarjeta>
+
+    <app-tarjeta>
+      <h2 class="subtitulo">Cursos matriculados</h2>
+      <div class="tabla-contenedor">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Curso</th>
+              <th scope="col">Sección</th>
+              <th scope="col">Docente</th>
+              <th scope="col">Horario</th>
+              <th scope="col" class="numero">Créditos</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (curso of cursos(); track curso.codigoCurso) {
+              <tr>
+                <td>
+                  {{ curso.nombreCurso }}
+                  <small class="detalle">{{ curso.codigoCurso }}</small>
+                </td>
+                <td>
+                  {{ curso.seccion }}
+                  @if (curso.aula) {
+                    <small class="detalle">{{ curso.aula }}</small>
+                  }
+                </td>
+                <td>{{ curso.docente }}</td>
+                <td>{{ textoHorario(curso) }}</td>
+                <td class="numero">{{ curso.creditos }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="4">Total de créditos</th>
+              <td class="numero">
+                <strong>{{ horario()!.totalCreditos }}</strong>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </app-tarjeta>
+  }
+</div>
+
+@if (horario(); as datos) {
+  <article class="constancia" aria-hidden="true">
+    <header class="constancia__encabezado">
+      <p class="constancia__instituto">IES Computron · EduMatrícula</p>
+      <h1>Constancia de matrícula</h1>
+      <p>Periodo académico {{ datos.periodo }}</p>
+    </header>
+
+    <dl class="constancia__datos">
+      <div>
+        <dt>Estudiante</dt>
+        <dd>{{ datos.nombreCompleto }}</dd>
+      </div>
+      <div>
+        <dt>Código</dt>
+        <dd>{{ datos.codigoEstudiante }}</dd>
+      </div>
+      <div>
+        <dt>DNI</dt>
+        <dd>{{ datos.dni }}</dd>
+      </div>
+      <div>
+        <dt>Carrera</dt>
+        <dd>{{ datos.carrera }}</dd>
+      </div>
+    </dl>
+
+    <table class="constancia__tabla">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Curso</th>
+          <th>Sección</th>
+          <th>Docente</th>
+          <th>Horario</th>
+          <th>Créditos</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (curso of cursos(); track curso.codigoCurso) {
+          <tr>
+            <td>{{ curso.codigoCurso }}</td>
+            <td>{{ curso.nombreCurso }}</td>
+            <td>{{ curso.seccion }}</td>
+            <td>{{ curso.docente }}</td>
+            <td>{{ textoHorario(curso) }}</td>
+            <td>{{ curso.creditos }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="5">Total de créditos</th>
+          <td>{{ datos.totalCreditos }}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p class="constancia__pie">
+      Se deja constancia de que el estudiante se encuentra matriculado en los cursos indicados.
+      Emitida el {{ fechaEmision }}.
+    </p>
+  </article>
+}

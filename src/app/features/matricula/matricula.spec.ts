@@ -33,6 +33,7 @@ function seccion(
     prerrequisitos: [],
     horarios: [{ diaSemana: 'LUNES', horaInicio: '08:00:00', horaFin: '10:00:00' }],
     matriculado: false,
+    matriculaId: null,
     ...datos,
   };
 }
@@ -209,6 +210,39 @@ describe('Matricula', () => {
     expect(filas()[0]).toContain('Sin cupos');
     expect(html.querySelector('.pie')?.textContent).toContain('0 secciones elegidas');
   });
+  it('pide confirmación antes de retirar y recarga la oferta (HU06)', async () => {
+    await cargar([seccion({ seccionId: 1, cursoId: 1, matriculado: true, matriculaId: 50 })]);
+
+    html.querySelector<HTMLButtonElement>('button.retirar')!.click();
+    await fixture.whenStable();
+    http.expectNone(`${api}/matriculas/50/retiro`);
+    const dialogos = html.querySelectorAll('.dialogo');
+    expect(dialogos[1].textContent).toContain('Te retirarás de Curso 1 (S1)');
+
+    dialogos[1].querySelector<HTMLButtonElement>('.boton--peligro')!.click();
+    await fixture.whenStable();
+
+    const peticion = http.expectOne({ method: 'PATCH', url: `${api}/matriculas/50/retiro` });
+    peticion.flush({ id: 50, estado: 'RETIRADA' });
+    await fixture.whenStable();
+    http.expectOne(`${api}/periodos/7/oferta`).flush([seccion({ seccionId: 1, cursoId: 1 })]);
+    await fixture.whenStable();
+
+    const avisos = TestBed.inject(NotificacionService).notificaciones();
+    expect(avisos.map((aviso) => aviso.mensaje)).toContain('Te retiraste de Curso 1 (S1).');
+    expect(filas()[0]).toContain('Disponible');
+  });
+
+  it('no muestra el botón de retiro si ya venció el plazo', async () => {
+    await cargar([seccion({ seccionId: 1, cursoId: 1, matriculado: true, matriculaId: 50 })], {
+      ...PERIODO,
+      finRetiro: '2020-01-01',
+    });
+
+    expect(filas()[0]).toContain('Matriculado');
+    expect(html.querySelector('button.retirar')).toBeNull();
+  });
+
   it('busca por curso o docente sin importar tildes', async () => {
     await cargar([
       seccion({ seccionId: 1, cursoId: 1, cursoNombre: 'Pastelería' }),
