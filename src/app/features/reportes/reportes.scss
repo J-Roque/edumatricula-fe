@@ -1,0 +1,84 @@
+app-tarjeta,
+.rejilla {
+  display: block;
+  margin-bottom: var(--espacio-4);
+}
+
+.rejilla {
+  display: grid;
+}
+
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-6) 0;
+  color: var(--texto-suave);
+  text-align: center;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espacio-3);
+}
+
+.filtro {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: var(--espacio-1);
+  max-width: 20rem;
+}
+
+.filtro__etiqueta {
+  color: var(--texto-suave);
+  font-size: var(--texto-sm);
+  font-weight: var(--peso-medio);
+}
+
+.detalle {
+  display: block;
+  color: var(--texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-normal);
+}
+
+.ocupacion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 7rem;
+}
+
+.ocupacion__barra {
+  flex: 1;
+  height: 0.5rem;
+  overflow: hidden;
+  background: var(--gris-100);
+  border-radius: var(--radio-total);
+}
+
+.ocupacion__relleno {
+  display: block;
+  height: 100%;
+  border-radius: var(--radio-total);
+
+  &--exito {
+    background: var(--exito);
+  }
+
+  &--aviso {
+    background: var(--aviso);
+  }
+
+  &--peligro {
+    background: var(--peligro);
+  }
+}
+
+.ocupacion__texto {
+  min-width: 3.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

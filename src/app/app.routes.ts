@@ -64,7 +64,11 @@ export const routes: Routes = [
             title: 'Secciones y horarios',
             loadComponent: () => import('./features/secciones/secciones').then((m) => m.Secciones),
           },
-          pendiente('reportes', 'Reporte de matriculados', 'T27', 'Utrilla'),
+          {
+            path: 'reportes',
+            title: 'Reporte de matriculados',
+            loadComponent: () => import('./features/reportes/reportes').then((m) => m.Reportes),
+          },
         ],
       },
       {

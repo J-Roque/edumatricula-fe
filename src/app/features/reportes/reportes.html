@@ -1,0 +1,200 @@
+<header class="encabezado">
+  <div class="encabezado__titulo">
+    <span class="encabezado__icono"><app-icono nombre="grafico" /></span>
+    <div class="encabezado__textos">
+      <h1>Reporte de matriculados</h1>
+      <p>Vacantes, matriculados y ocupación de cada sección del periodo.</p>
+    </div>
+  </div>
+  <div class="encabezado__acciones">
+    <button
+      class="boton boton--contorno"
+      type="button"
+      [disabled]="!reporte() || secciones().length === 0 || descargando()"
+      (click)="exportarCsv()"
+    >
+      <app-icono nombre="descargar" [tamano]="18" />
+      {{ descargando() ? 'Descargando…' : 'Exportar CSV' }}
+    </button>
+  </div>
+</header>
+
+@switch (estado()) {
+  @case ('cargando') {
+    <app-tarjeta><p class="vacio">Cargando el reporte…</p></app-tarjeta>
+  }
+
+  @case ('sin-periodos') {
+    <app-tarjeta>
+      <p class="vacio">
+        Todavía no hay periodos académicos. Crea uno en Periodos para ver el reporte.
+      </p>
+    </app-tarjeta>
+  }
+
+  @case ('error') {
+    <app-tarjeta>
+      <div class="vacio">
+        <p>No se pudo cargar el reporte. Revisa tu conexión e inténtalo otra vez.</p>
+        <button class="boton boton--contorno" type="button" (click)="cargarOpciones()">
+          Reintentar
+        </button>
+      </div>
+    </app-tarjeta>
+  }
+
+  @case ('listo') {
+    <app-tarjeta>
+      <div class="filtros" role="group" aria-label="Filtros del reporte">
+        <label class="filtro">
+          <span class="filtro__etiqueta">Periodo</span>
+          <select
+            class="control"
+            [value]="filtros()?.periodoId"
+            (change)="cambiarPeriodo($any($event.target).value)"
+          >
+            @for (periodo of periodos(); track periodo.id) {
+              <option [value]="periodo.id" [selected]="periodo.id === filtros()?.periodoId">
+                {{ periodo.codigo }}{{ periodo.estado === 'ABIERTO' ? ' (abierto)' : '' }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="filtro">
+          <span class="filtro__etiqueta">Curso</span>
+          <select class="control" (change)="cambiarCurso($any($event.target).value)">
+            <option value="" [selected]="filtros()?.cursoId === null">Todos los cursos</option>
+            @for (curso of cursos(); track curso.id) {
+              <option [value]="curso.id" [selected]="curso.id === filtros()?.cursoId">
+                {{ curso.codigo }} · {{ curso.nombre }}
+              </option>
+            }
+          </select>
+        </label>
+        <label class="filtro">
+          <span class="filtro__etiqueta">Docente</span>
+          <select class="control" (change)="cambiarDocente($any($event.target).value)">
+            <option value="" [selected]="filtros()?.docenteId === null">Todos los docentes</option>
+            @for (docente of docentes(); track docente.id) {
+              <option [value]="docente.id" [selected]="docente.id === filtros()?.docenteId">
+                {{ docente.apellidos }}, {{ docente.nombres }}
+              </option>
+            }
+          </select>
+        </label>
+        @if (hayFiltros()) {
+          <button
+            class="boton boton--texto filtros__quitar"
+            type="button"
+            (click)="quitarFiltros()"
+          >
+            Quitar filtros
+          </button>
+        }
+      </div>
+    </app-tarjeta>
+
+    @if (reporte(); as reporte) {
+      <section class="rejilla rejilla--4" aria-label="Totales del reporte">
+        <app-tarjeta-resumen
+          etiqueta="Secciones"
+          [valor]="secciones().length"
+          icono="capas"
+          color="azul"
+          [detalle]="seccionesLlenas() + (seccionesLlenas() === 1 ? ' llena' : ' llenas')"
+        />
+        <app-tarjeta-resumen
+          etiqueta="Vacantes"
+          [valor]="reporte.totalVacantes"
+          icono="matricula"
+          color="violeta"
+          [detalle]="'periodo ' + reporte.periodoCodigo"
+        />
+        <app-tarjeta-resumen
+          etiqueta="Matriculados"
+          [valor]="reporte.totalMatriculados"
+          icono="usuarios"
+          color="verde"
+          [detalle]="reporte.totalVacantes - reporte.totalMatriculados + ' cupos libres'"
+        />
+        <app-tarjeta-resumen
+          etiqueta="Ocupación"
+          [valor]="formatearPorcentaje(reporte.ocupacion)"
+          icono="grafico"
+          color="naranja"
+          detalle="matriculados sobre vacantes"
+        />
+      </section>
+    }
+
+    <app-tarjeta
+      titulo="Secciones"
+      [subtitulo]="consultando() ? 'Actualizando…' : 'Ordenadas por curso'"
+    >
+      <div class="tabla-contenedor" [attr.aria-busy]="consultando()">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th scope="col">Curso</th>
+              <th scope="col">Sección</th>
+              <th scope="col">Docente</th>
+              <th scope="col" class="numero">Vacantes</th>
+              <th scope="col" class="numero">Matriculados</th>
+              <th scope="col">Ocupación</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (seccion of secciones(); track seccion.seccionId) {
+              <tr>
+                <td class="fuerte">
+                  {{ seccion.cursoNombre }}
+                  <small class="detalle">{{ seccion.cursoCodigo }}</small>
+                </td>
+                <td>
+                  <span class="mono">{{ seccion.seccionCodigo }}</span>
+                  <small class="detalle">{{ seccion.aula }}</small>
+                </td>
+                <td>{{ seccion.docenteNombre }}</td>
+                <td class="numero">{{ seccion.vacantes }}</td>
+                <td class="numero">{{ seccion.matriculados }}</td>
+                <td>
+                  <div class="ocupacion">
+                    <span class="ocupacion__barra" aria-hidden="true">
+                      <span
+                        [class]="
+                          'ocupacion__relleno ocupacion__relleno--' + estadoOcupacion(seccion).tono
+                        "
+                        [style.width.%]="seccion.ocupacion > 100 ? 100 : seccion.ocupacion"
+                      ></span>
+                    </span>
+                    <span class="ocupacion__texto">{{
+                      formatearPorcentaje(seccion.ocupacion)
+                    }}</span>
+                  </div>
+                </td>
+                <td>
+                  <app-insignia [tono]="estadoOcupacion(seccion).tono">{{
+                    estadoOcupacion(seccion).texto
+                  }}</app-insignia>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td class="tabla-vacia" colspan="7">
+                  @if (consultando()) {
+                    Cargando secciones…
+                  } @else if (hayFiltros()) {
+                    Ninguna sección coincide con los filtros.
+                  } @else {
+                    Este periodo todavía no tiene secciones.
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </app-tarjeta>
+  }
+}
