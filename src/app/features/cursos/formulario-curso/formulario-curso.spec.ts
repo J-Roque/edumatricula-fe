@@ -202,4 +202,59 @@ describe('FormularioCurso', () => {
     await fixture.whenStable();
     expect(guardado?.id).toBe(9);
   });
+  it('se cierra con la X, con Cancelar o con Escape', async () => {
+    const cancelado = vi.fn();
+    fixture.componentInstance.cancelado.subscribe(cancelado);
+    await abrir();
+    const dialogo = html.querySelector<HTMLDialogElement>('dialog')!;
+
+    html.querySelector<HTMLButtonElement>('[aria-label="Cerrar"]')!.click();
+    [...html.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.trim() === 'Cancelar')!
+      .click();
+    const escape = new Event('cancel', { cancelable: true });
+    dialogo.dispatchEvent(escape);
+
+    expect(cancelado).toHaveBeenCalledTimes(3);
+    expect(escape.defaultPrevented).toBe(true);
+    fixture.componentRef.setInput('abierto', false);
+    await fixture.whenStable();
+    expect(dialogo.open).toBe(false);
+  });
+
+  it('muestra junto a cada campo los rechazos de la API', async () => {
+    await abrir();
+    escribir('cur-codigo', 'GA202');
+    escribir('cur-nombre', 'Pastelería II');
+    escribir('cur-creditos', '3');
+
+    await enviar();
+    http
+      .expectOne(url)
+      .flush(
+        { detail: 'Datos inválidos', errores: { nombre: 'El nombre es muy largo' } },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await fixture.whenStable();
+    expect(html.querySelector('#cur-nombre')!.closest('app-campo')!.textContent).toContain(
+      'El nombre es muy largo',
+    );
+
+    await enviar();
+    http
+      .expectOne(url)
+      .flush(
+        { detail: 'Los créditos no pueden superar 6' },
+        { status: 422, statusText: 'Unprocessable Content' },
+      );
+    await fixture.whenStable();
+    expect(html.querySelector('#cur-creditos')!.closest('app-campo')!.textContent).toContain(
+      'Los créditos no pueden superar 6',
+    );
+
+    await enviar();
+    http.expectOne(url).flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(html.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+  });
 });

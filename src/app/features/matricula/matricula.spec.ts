@@ -210,7 +210,6 @@ describe('Matricula', () => {
     expect(filas()[0]).toContain('Sin cupos');
     expect(html.querySelector('.pie')?.textContent).toContain('0 secciones elegidas');
   });
-
   it('pide confirmación antes de retirar y recarga la oferta (HU06)', async () => {
     await cargar([seccion({ seccionId: 1, cursoId: 1, matriculado: true, matriculaId: 50 })]);
 
@@ -242,5 +241,110 @@ describe('Matricula', () => {
 
     expect(filas()[0]).toContain('Matriculado');
     expect(html.querySelector('button.retirar')).toBeNull();
+  });
+
+  it('busca por curso o docente sin importar tildes', async () => {
+    await cargar([
+      seccion({ seccionId: 1, cursoId: 1, cursoNombre: 'Pastelería' }),
+      seccion({
+        seccionId: 2,
+        cursoId: 2,
+        cursoNombre: 'Cocina peruana',
+        docenteNombre: 'Luis Quispe',
+      }),
+    ]);
+    const buscador = html.querySelector<HTMLInputElement>('input[type="search"]')!;
+
+    buscador.value = 'pasteleria';
+    buscador.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(filas()).toHaveLength(1);
+    expect(filas()[0]).toContain('Pastelería');
+
+    buscador.value = 'QUISPE';
+    buscador.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(filas()[0]).toContain('Cocina peruana');
+
+    buscador.value = 'zzz';
+    buscador.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(filas()[0]).toContain('Ningún curso coincide con la búsqueda.');
+  });
+
+  it('avisa si el periodo todavía no tiene secciones', async () => {
+    await cargar([]);
+    expect(filas()[0]).toContain('Este periodo todavía no tiene secciones.');
+    expect(botonMatricularme().disabled).toBe(true);
+  });
+
+  it('si no se pudo cargar, permite reintentar', async () => {
+    http
+      .expectOne(`${api}/periodos/vigente`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(html.textContent).toContain('No se pudo cargar la oferta');
+
+    [...html.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.trim() === 'Reintentar')!
+      .click();
+    await fixture.whenStable();
+    http.expectOne(`${api}/periodos/vigente`).flush(PERIODO);
+    http
+      .expectOne(`${api}/periodos/7/oferta`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(html.textContent).toContain('No se pudo cargar la oferta');
+  });
+
+  it('limpiar quita las secciones elegidas y cancelar no envía nada', async () => {
+    await cargar([seccion({ seccionId: 1, cursoId: 1 }), seccion({ seccionId: 2, cursoId: 2 })]);
+    await marcar(0);
+    await marcar(1);
+    await marcar(1);
+    expect(html.querySelector('.pie')?.textContent).toContain('1 sección elegida');
+
+    botonMatricularme().click();
+    await fixture.whenStable();
+    expect(html.querySelector('dialog')?.textContent).toContain(
+      'Te matricularás en 1 sección con 4 créditos',
+    );
+    html.querySelector<HTMLButtonElement>('.dialogo .boton--secundario')!.click();
+    await fixture.whenStable();
+    http.expectNone(`${api}/matriculas`);
+
+    [...html.querySelectorAll<HTMLButtonElement>('.pie button')]
+      .find((b) => b.textContent?.trim() === 'Limpiar')!
+      .click();
+    await fixture.whenStable();
+    expect(html.querySelector('.pie')?.textContent).toContain('0 secciones elegidas');
+    expect(botonMatricularme().disabled).toBe(true);
+  });
+
+  it('si la API responde 400, muestra su mensaje', async () => {
+    await cargar([seccion({ seccionId: 1, cursoId: 1 }), seccion({ seccionId: 2, cursoId: 2 })]);
+    await marcar(0);
+    await marcar(1);
+    botonMatricularme().click();
+    await fixture.whenStable();
+    expect(html.querySelector('dialog')?.textContent).toContain('2 secciones con 8 créditos');
+    html.querySelector<HTMLButtonElement>('.dialogo .boton--primario')!.click();
+    await fixture.whenStable();
+
+    http
+      .expectOne(`${api}/matriculas`)
+      .flush(
+        { detail: 'Datos inválidos', errores: { seccionIds: 'Elige al menos una sección' } },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await fixture.whenStable();
+    http
+      .expectOne(`${api}/periodos/7/oferta`)
+      .flush([seccion({ seccionId: 1, cursoId: 1 }), seccion({ seccionId: 2, cursoId: 2 })]);
+    await fixture.whenStable();
+
+    const avisos = TestBed.inject(NotificacionService).notificaciones();
+    expect(avisos.map((aviso) => aviso.mensaje)).toContain('Elige al menos una sección');
+    expect(html.querySelector('.pie')?.textContent).toContain('2 secciones elegidas');
   });
 });

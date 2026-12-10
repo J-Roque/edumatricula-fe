@@ -63,4 +63,46 @@ describe('authInterceptor', () => {
     expect(notificaciones.notificaciones().at(-1)?.mensaje).toBe('No tienes permiso');
     expect(auth.autenticado()).toBe(true);
   });
+  function avisos(): string[] {
+    return TestBed.inject(NotificacionService)
+      .notificaciones()
+      .map((aviso) => aviso.mensaje);
+  }
+
+  it('los errores del login no se avisan aquí: los muestra la pantalla de login', () => {
+    cliente.post(`${api}/auth/login`, {}).subscribe({ error: () => undefined });
+    const peticion = http.expectOne(`${api}/auth/login`);
+    expect(peticion.request.headers.has('Authorization')).toBe(false);
+    peticion.flush({ detail: 'Correo o contraseña incorrectos' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(avisos()).toEqual([]);
+    expect(auth.autenticado()).toBe(true);
+  });
+
+  it('sin conexión con el servidor avisa que no se pudo conectar', () => {
+    cliente.get(`${api}/estudiantes`).subscribe({ error: () => undefined });
+    http.expectOne(`${api}/estudiantes`).error(new ProgressEvent('error'), { status: 0 });
+
+    expect(avisos()).toEqual(['No se pudo conectar con el servidor.']);
+  });
+
+  it('con 400 no avisa: esos errores se muestran junto a cada campo del formulario', () => {
+    cliente.post(`${api}/estudiantes`, {}).subscribe({ error: () => undefined });
+    http
+      .expectOne(`${api}/estudiantes`)
+      .flush({ detail: 'Los datos enviados no son válidos.', errores: { dni: 'El DNI debe tener 8 dígitos' } }, { status: 400, statusText: 'Bad Request' });
+
+    expect(avisos()).toEqual([]);
+  });
+
+  it('muestra el detalle del Problem Details y, si no viene, un mensaje genérico (EP23)', () => {
+    cliente.post(`${api}/matriculas`, {}).subscribe({ error: () => undefined });
+    http
+      .expectOne(`${api}/matriculas`)
+      .flush({ status: 422, detail: 'Sección sin vacantes: GA101-A' }, { status: 422, statusText: 'Unprocessable Content' });
+    cliente.get(`${api}/cursos`).subscribe({ error: () => undefined });
+    http.expectOne(`${api}/cursos`).flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(avisos()).toEqual(['Sección sin vacantes: GA101-A', 'Ocurrió un error inesperado.']);
+  });
 });

@@ -105,4 +105,68 @@ describe('FormularioPeriodo', () => {
     const campo = html.querySelector('#per-codigo')!.closest('app-campo')!;
     expect(campo.textContent).toContain('Ya existe un periodo con el código 2027-II');
   });
+  it('se cierra con la X, con Cancelar o con Escape', async () => {
+    const cancelado = vi.fn();
+    fixture.componentInstance.cancelado.subscribe(cancelado);
+    await fixture.whenStable();
+    const dialogo = html.querySelector<HTMLDialogElement>('dialog')!;
+
+    html.querySelector<HTMLButtonElement>('[aria-label="Cerrar"]')!.click();
+    [...html.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.trim() === 'Cancelar')!
+      .click();
+    const escape = new Event('cancel', { cancelable: true });
+    dialogo.dispatchEvent(escape);
+
+    expect(cancelado).toHaveBeenCalledTimes(3);
+    expect(escape.defaultPrevented).toBe(true);
+    fixture.componentRef.setInput('abierto', false);
+    await fixture.whenStable();
+    expect(dialogo.open).toBe(false);
+  });
+
+  it('muestra junto a cada fecha los rechazos de la API', async () => {
+    llenar('2027-07-01', '2027-08-15', '2027-09-15');
+
+    await enviar();
+    http
+      .expectOne(url)
+      .flush(
+        { detail: 'Datos inválidos', errores: { maxCreditos: 'Debe ser al menos 12' } },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await fixture.whenStable();
+    expect(html.querySelector('#per-creditos')!.closest('app-campo')!.textContent).toContain(
+      'Debe ser al menos 12',
+    );
+
+    await enviar();
+    http
+      .expectOne(url)
+      .flush(
+        { detail: 'El fin de retiro debe ser posterior' },
+        { status: 422, statusText: 'Unprocessable Content' },
+      );
+    await fixture.whenStable();
+    expect(html.querySelector('#per-retiro')!.closest('app-campo')!.textContent).toContain(
+      'El fin de retiro debe ser posterior',
+    );
+
+    await enviar();
+    http
+      .expectOne(url)
+      .flush(
+        { detail: 'Las fechas se cruzan con el periodo 2027-I' },
+        { status: 422, statusText: 'Unprocessable Content' },
+      );
+    await fixture.whenStable();
+    expect(html.querySelector('#per-fin')!.closest('app-campo')!.textContent).toContain(
+      'Las fechas se cruzan con el periodo 2027-I',
+    );
+
+    await enviar();
+    http.expectOne(url).flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(html.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+  });
 });

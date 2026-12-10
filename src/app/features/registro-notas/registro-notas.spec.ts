@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { NotificacionService } from '../../shared/ui/notificaciones/notificacion.service';
 import { environment } from '../../../environments/environment';
 import { Seccion } from '../secciones/seccion';
 import { NotasSeccion, validarNota } from './notas-seccion';
@@ -161,5 +162,122 @@ describe('RegistroNotas', () => {
     await fixture.whenStable();
 
     expect(html.textContent).toContain('Todavía no tienes secciones asignadas');
+  });
+  function avisos(): string[] {
+    return TestBed.inject(NotificacionService)
+      .notificaciones()
+      .map((aviso) => aviso.mensaje);
+  }
+
+  function errorServidor(): string {
+    return html.querySelector('.error-servidor')?.textContent?.trim() ?? '';
+  }
+
+  it('agrega y quita evaluaciones; muestra el error de la API junto al botón', async () => {
+    await abrir({ ...CON_EVALUACIONES, evaluaciones: [], notas: [] });
+
+    boton('Agregar evaluación').click();
+    await fixture.whenStable();
+    expect(html.querySelectorAll('.evaluaciones__peso input')).toHaveLength(4);
+    expect(boton('Guardar evaluaciones').disabled).toBe(true);
+    html.querySelector<HTMLButtonElement>('[aria-label="Quitar la evaluación 4"]')!.click();
+    await fixture.whenStable();
+    expect(html.querySelectorAll('.evaluaciones__peso input')).toHaveLength(3);
+
+    const nombres = html.querySelectorAll<HTMLInputElement>('.evaluaciones__nombre input');
+    escribir(nombres[0], 'Práctica');
+    await fixture.whenStable();
+    boton('Guardar evaluaciones').click();
+    await fixture.whenStable();
+    expect(boton('Guardando…').disabled).toBe(true);
+    http
+      .expectOne(`${api}/secciones/7/evaluaciones`)
+      .flush(
+        { detail: 'Datos inválidos', errores: { evaluaciones: 'Los pesos deben sumar 100' } },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await fixture.whenStable();
+    expect(errorServidor()).toBe('Los pesos deben sumar 100');
+
+    boton('Guardar evaluaciones').click();
+    http
+      .expectOne(`${api}/secciones/7/evaluaciones`)
+      .flush(
+        { detail: 'La sección ya tiene evaluaciones' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await fixture.whenStable();
+    expect(errorServidor()).toBe('La sección ya tiene evaluaciones');
+
+    boton('Guardar evaluaciones').click();
+    http
+      .expectOne(`${api}/secciones/7/evaluaciones`)
+      .flush(null, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+    expect(errorServidor()).toBe('Revisa los datos enviados.');
+
+    boton('Guardar evaluaciones').click();
+    http
+      .expectOne(`${api}/secciones/7/evaluaciones`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(errorServidor()).toBe('');
+  });
+
+  it('avisa cuántas notas se guardaron y muestra los errores al guardar', async () => {
+    await abrir(CON_EVALUACIONES);
+    const notas = html.querySelectorAll<HTMLInputElement>('input.nota');
+
+    escribir(notas[1], '18');
+    await fixture.whenStable();
+    boton('Guardar notas').click();
+    http
+      .expectOne({ method: 'PUT', url: `${api}/secciones/7/notas` })
+      .flush(
+        { detail: 'La matrícula no pertenece a la sección' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await fixture.whenStable();
+    expect(errorServidor()).toBe('La matrícula no pertenece a la sección');
+
+    boton('Guardar notas').click();
+    http.expectOne({ method: 'PUT', url: `${api}/secciones/7/notas` }).flush([]);
+    await fixture.whenStable();
+    expect(avisos()).toContain('Se guardó 1 nota.');
+    http.expectOne(`${api}/secciones/7/notas`).flush({
+      ...CON_EVALUACIONES,
+      notas: [...CON_EVALUACIONES.notas, { id: 51, matriculaId: 100, evaluacionId: 2, valor: 18 }],
+    });
+    await fixture.whenStable();
+    expect(html.textContent).toContain('2 de 4 notas registradas');
+  });
+
+  it('cambia de sección y no se queda cargando si la API falla', async () => {
+    http
+      .expectOne(`${api}/docentes/me/secciones`)
+      .flush([SECCION, { ...SECCION, id: 8, codigo: 'GA101-B' }]);
+    await fixture.whenStable();
+    http
+      .expectOne(`${api}/secciones/7/notas`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    const selector = html.querySelector<HTMLSelectElement>('select')!;
+    selector.value = '8';
+    selector.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    http.expectOne(`${api}/secciones/8/notas`).flush(CON_EVALUACIONES);
+    await fixture.whenStable();
+
+    expect(html.querySelectorAll('tbody tr')).toHaveLength(2);
+  });
+
+  it('si no carga las secciones, deja de mostrar "Cargando"', async () => {
+    http
+      .expectOne(`${api}/docentes/me/secciones`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    expect(html.textContent).not.toContain('Cargando tus secciones');
   });
 });

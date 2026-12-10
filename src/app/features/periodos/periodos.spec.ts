@@ -5,6 +5,9 @@ import { provideRouter } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { Periodo } from './periodo';
 import { Periodos } from './periodos';
+import { By } from '@angular/platform-browser';
+import { NotificacionService } from '../../shared/ui/notificaciones/notificacion.service';
+import { FormularioPeriodo } from './formulario-periodo/formulario-periodo';
 
 const url = `${environment.apiUrl}/periodos`;
 
@@ -74,5 +77,46 @@ describe('Periodos', () => {
 
     const enlace = html.querySelector<HTMLAnchorElement>('tbody a')!;
     expect(enlace.getAttribute('href')).toBe('/secretaria/secciones?periodo=2');
+  });
+  function avisos(): string[] {
+    return TestBed.inject(NotificacionService)
+      .notificaciones()
+      .map((aviso) => aviso.mensaje);
+  }
+
+  it('crea un periodo desde el formulario y lo ordena con los demás', async () => {
+    http.expectOne(url).flush([periodo(1, '2026-II', '2026-07-01', 'CERRADO')]);
+    await fixture.whenStable();
+    [...html.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.includes('Nuevo periodo'))!
+      .click();
+    await fixture.whenStable();
+    const formulario: FormularioPeriodo = fixture.debugElement.query(
+      By.directive(FormularioPeriodo),
+    ).componentInstance;
+
+    formulario.guardado.emit(periodo(2, '2027-I', '2026-12-01'));
+    await fixture.whenStable();
+
+    expect(filas()[0]).toContain('2027-I');
+    expect(filas()[1]).toContain('2026-II');
+    expect(avisos()).toContain('Se creó el periodo 2027-I. Ya puedes registrar sus secciones.');
+
+    [...html.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.includes('Nuevo periodo'))!
+      .click();
+    await fixture.whenStable();
+    formulario.cancelado.emit();
+    await fixture.whenStable();
+    expect(html.querySelector<HTMLDialogElement>('app-formulario-periodo dialog')!.open).toBe(
+      false,
+    );
+  });
+
+  it('si la API falla al cargar, deja de mostrar "Cargando"', async () => {
+    http.expectOne(url).flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    expect(html.textContent).not.toContain('Cargando');
   });
 });

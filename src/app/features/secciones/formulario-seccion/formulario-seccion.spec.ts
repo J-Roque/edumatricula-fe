@@ -213,4 +213,68 @@ describe('FormularioSeccion', () => {
       'Los bloques horarios de la sección se cruzan entre sí',
     );
   });
+  it('se cierra con la X, con Cancelar o con Escape', async () => {
+    const cancelado = vi.fn();
+    fixture.componentInstance.cancelado.subscribe(cancelado);
+    await abrir();
+    const dialogo = html.querySelector<HTMLDialogElement>('dialog')!;
+
+    html.querySelector<HTMLButtonElement>('[aria-label="Cerrar"]')!.click();
+    [...html.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.trim() === 'Cancelar')!
+      .click();
+    const escape = new Event('cancel', { cancelable: true });
+    dialogo.dispatchEvent(escape);
+
+    expect(cancelado).toHaveBeenCalledTimes(3);
+    expect(escape.defaultPrevented).toBe(true);
+    fixture.componentRef.setInput('abierto', false);
+    await fixture.whenStable();
+    expect(dialogo.open).toBe(false);
+  });
+
+  it('muestra junto a cada campo los rechazos de la API', async () => {
+    await abrir(GA101A);
+
+    await enviar();
+    http
+      .expectOne(`${url}/4`)
+      .flush(
+        { detail: 'Datos inválidos', errores: { vacantes: 'Debe haber al menos 1 vacante' } },
+        { status: 400, statusText: 'Bad Request' },
+      );
+    await fixture.whenStable();
+    expect(html.querySelector('#sec-vacantes')!.closest('app-campo')!.textContent).toContain(
+      'Debe haber al menos 1 vacante',
+    );
+
+    await enviar();
+    http
+      .expectOne(`${url}/4`)
+      .flush(
+        { detail: 'Ya existe la sección GA101-A en el periodo' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    await fixture.whenStable();
+    expect(html.querySelector('#sec-codigo')!.closest('app-campo')!.textContent).toContain(
+      'Ya existe la sección GA101-A en el periodo',
+    );
+
+    await enviar();
+    http
+      .expectOne(`${url}/4`)
+      .flush(
+        { detail: 'El curso está inactivo' },
+        { status: 422, statusText: 'Unprocessable Content' },
+      );
+    await fixture.whenStable();
+    expect(html.querySelector('#sec-curso')!.closest('app-campo')!.textContent).toContain(
+      'El curso está inactivo',
+    );
+
+    await enviar();
+    http.expectOne(`${url}/4`).flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(html.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+  });
 });

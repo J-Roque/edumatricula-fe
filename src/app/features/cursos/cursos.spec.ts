@@ -4,6 +4,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { environment } from '../../../environments/environment';
 import { Curso } from './curso';
 import { Cursos } from './cursos';
+import { By } from '@angular/platform-browser';
+import { NotificacionService } from '../../shared/ui/notificaciones/notificacion.service';
+import { FormularioCurso } from './formulario-curso/formulario-curso';
 
 const url = `${environment.apiUrl}/cursos`;
 
@@ -83,5 +86,59 @@ describe('Cursos', () => {
   it('avisa cuando no hay cursos', async () => {
     await cargar([]);
     expect(html.textContent).toContain('Todavía no hay cursos registrados.');
+  });
+  function avisos(): string[] {
+    return TestBed.inject(NotificacionService)
+      .notificaciones()
+      .map((aviso) => aviso.mensaje);
+  }
+
+  function formulario(): FormularioCurso {
+    return fixture.debugElement.query(By.directive(FormularioCurso)).componentInstance;
+  }
+
+  function dialogoFormulario(): HTMLDialogElement {
+    return html.querySelector<HTMLDialogElement>('app-formulario-curso dialog')!;
+  }
+
+  it('registra un curso nuevo desde el formulario y lo agrega a la lista', async () => {
+    await cargar([curso(1, 'GA101', 'Cocina básica')]);
+    [...html.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.includes('Nuevo curso'))!
+      .click();
+    await fixture.whenStable();
+    expect(dialogoFormulario().open).toBe(true);
+
+    formulario().guardado.emit(curso(2, 'AD101', 'Administración general'));
+    await fixture.whenStable();
+
+    expect(dialogoFormulario().open).toBe(false);
+    expect(html.textContent).toContain('AD101');
+    expect(avisos()).toContain('Se registró el curso AD101 Administración general.');
+  });
+
+  it('edita un curso y actualiza solo su fila; cancelar cierra el formulario', async () => {
+    await cargar([curso(1, 'GA101', 'Cocina básica'), curso(2, 'AD101', 'Administración general')]);
+    html.querySelector<HTMLButtonElement>('[aria-label="Editar el curso GA101"]')!.click();
+    await fixture.whenStable();
+
+    formulario().guardado.emit(curso(1, 'GA101', 'Cocina básica peruana'));
+    await fixture.whenStable();
+    expect(html.textContent).toContain('Cocina básica peruana');
+    expect(html.textContent).toContain('Administración general');
+    expect(avisos()).toContain('Se actualizó el curso GA101 Cocina básica peruana.');
+
+    html.querySelector<HTMLButtonElement>('[aria-label="Editar el curso AD101"]')!.click();
+    await fixture.whenStable();
+    formulario().cancelado.emit();
+    await fixture.whenStable();
+    expect(dialogoFormulario().open).toBe(false);
+  });
+
+  it('si la API falla al cargar, deja de mostrar "Cargando"', async () => {
+    http.expectOne(url).flush(null, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+
+    expect(html.textContent).not.toContain('Cargando');
   });
 });
